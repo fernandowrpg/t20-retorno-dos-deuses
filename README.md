@@ -1,6 +1,6 @@
 # O Retorno dos Deuses
 
-Módulo de Foundry VTT (v13) para Tormenta20 (1.5.015): os deuses voltaram a Arton, e cada jogador é um deles.
+Módulo de Foundry VTT (v13) para Tormenta20 (1.5.015): os deuses voltaram a Endor, e cada jogador é um deles.
 
 ## Como funciona
 

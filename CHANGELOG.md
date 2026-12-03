@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- O cenário é Endor: os deuses descem a Endor (escolha, painel do Panteão, cartão do chat e teste estendido de exemplo).
+
 ## 0.1.2
 
 - Corrige os painéis flutuantes (Panteão, ameaças e teste estendido), que apareciam presos no canto da tela, por cima da barra lateral.

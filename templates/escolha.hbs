@@ -2,7 +2,7 @@
 	<header class="rd-escolha-cabeca">
 		<div>
 			<h2>O Retorno dos Deuses</h2>
-			<p>{{#if gm}}Escolha a forma em que um deus desce a Arton.{{else}}Escolha a forma em que você desce a Arton. Cada jogador tem um único avatar.{{/if}}</p>
+			<p>{{#if gm}}Escolha a forma em que um deus desce a Endor.{{else}}Escolha a forma em que você desce a Endor. Cada jogador tem um único avatar.{{/if}}</p>
 		</div>
 		{{#if gm}}
 		<label class="rd-escolha-alvo">Jogador
@@ -19,7 +19,7 @@
 		<img src="{{atual.img}}" alt="">
 		<div>
 			<h3><i class="{{atual.deus.icone}}"></i> {{atual.deus.nome}}</h3>
-			<p>{{#if usuario}}{{usuario.nome}} já desceu a Arton como <strong>{{atual.nome}}</strong>.{{/if}} Para mudar de forma, o mestre precisa liberar uma nova escolha no painel do Panteão.</p>
+			<p>{{#if usuario}}{{usuario.nome}} já desceu a Endor como <strong>{{atual.nome}}</strong>.{{/if}} Para mudar de forma, o mestre precisa liberar uma nova escolha no painel do Panteão.</p>
 			<div class="rd-botoes">
 				<button type="button" data-action="abrirFicha"><i class="fa-solid fa-id-card"></i> Abrir a ficha</button>
 				<button type="button" data-action="abrirForja"><i class="fa-solid fa-fire-flame-curved"></i> Forja Divina</button>
@@ -91,7 +91,7 @@
 			</fieldset>
 
 			<button type="button" class="rd-ascender" data-action="ascender" {{#unless podeAscender}}disabled{{/unless}}>
-				{{#if enviando}}<i class="fa-solid fa-spinner fa-spin"></i>{{else}}<i class="fa-solid fa-sun"></i>{{/if}} Descer a Arton
+				{{#if enviando}}<i class="fa-solid fa-spinner fa-spin"></i>{{else}}<i class="fa-solid fa-sun"></i>{{/if}} Descer a Endor
 			</button>
 		</section>
 	</div>

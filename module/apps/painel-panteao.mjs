@@ -8,7 +8,7 @@ import { TesteEstendidoApp } from "./teste-estendido.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 
-/* Painel dos jogadores: os deuses que já desceram a Arton, com vida, mana e atalhos para ficha e Forja. */
+/* Painel dos jogadores: os deuses que já desceram a Endor, com vida, mana e atalhos para ficha e Forja. */
 export class PainelPanteaoApp extends PainelFlutuante {
 	static CHAVE = "panteao";
 

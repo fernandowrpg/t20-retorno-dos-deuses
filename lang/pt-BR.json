@@ -3,10 +3,10 @@
 		"Escolha": "O Retorno dos Deuses",
 		"Forja": "Forja Divina",
 		"TesteEstendido": "Teste Estendido",
-		"Ascender": "Descer a Arton",
+		"Ascender": "Descer a Endor",
 		"Liberar": "Liberar nova escolha",
 		"RemoverHabilidade": "Remover habilidade",
-		"ConfirmarAscensao": "<strong>{jogador}</strong> descerá a Arton como <strong>{deus}</strong>, na forma de <em>{ficha}</em>. A ficha vai para a pasta Panteão e fica com {jogador}. Cada jogador tem um único avatar; para trocar depois, só o mestre libera. Confirmar?",
+		"ConfirmarAscensao": "<strong>{jogador}</strong> descerá a Endor como <strong>{deus}</strong>, na forma de <em>{ficha}</em>. A ficha vai para a pasta Panteão e fica com {jogador}. Cada jogador tem um único avatar; para trocar depois, só o mestre libera. Confirmar?",
 		"ConfirmarLiberar": "Desligar <strong>{nome}</strong> do jogador? A ficha continua no mundo, mas deixa de ser um avatar e o jogador poderá escolher outra forma.",
 		"ConfirmarRemocao": "Remover <strong>{nome}</strong> da ficha?",
 		"Aviso": {

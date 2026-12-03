@@ -73,7 +73,7 @@ export function testeDeExemplo() {
 	return {
 		...testeEmBranco(),
 		titulo: "O Despertar do Panteão",
-		contexto: "Os deuses tentam firmar a própria essência em Arton antes que o mundo rejeite seus avatares.",
+		contexto: "Os deuses tentam firmar a própria essência em Endor antes que o mundo rejeite seus avatares.",
 		cd: 45,
 		intervalo: "1 rodada",
 		principais: "Religião, Vontade, Misticismo",
@@ -91,7 +91,7 @@ export function testeDeExemplo() {
 			"**Fissura na Criação:** uma ameaça ND 18 surge do nada.",
 			"**Fracasso:** os avatares ficam *fracos* até o fim da aventura."
 		].join("\n"),
-		total: "Os deuses caminham em Arton com todo o seu poder.",
+		total: "Os deuses caminham em Endor com todo o seu poder.",
 		parcial: "Os deuses chegam, mas enfraquecidos: –2 em todos os testes até o fim da cena.",
 		fracasso: "Veja o terceiro evento."
 	};

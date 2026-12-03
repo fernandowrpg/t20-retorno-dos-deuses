@@ -225,7 +225,7 @@ async function escolher({ uuid, deus, nomeDeus, cor, usuarioAlvo }, usuario) {
 		speaker: { alias: deusFinal.nome },
 		content: `<div class="rd-chat-ascensao" style="--rd-deus: ${deusFinal.cor}">
 			<img src="${actor.img}" alt="">
-			<div><strong>${foundry.utils.escapeHTML(deusFinal.nome)}</strong> desce a Arton como <em>${foundry.utils.escapeHTML(actor.name)}</em>.
+			<div><strong>${foundry.utils.escapeHTML(deusFinal.nome)}</strong> desce a Endor como <em>${foundry.utils.escapeHTML(actor.name)}</em>.
 			<small>${foundry.utils.escapeHTML(alvo.name)}</small></div>
 		</div>`
 	});
