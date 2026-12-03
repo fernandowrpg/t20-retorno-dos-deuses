@@ -1,0 +1,285 @@
+/* Tema Panteão: céu noturno de Arton, filetes dourados e o brilho do deus de cada um (--rd-deus).
+   body.rd-tema-modulo: só as janelas e painéis do módulo e as fichas de avatar.
+   body.rd-tema-tudo: também as janelas e a interface do Foundry.
+   As regras gerais usam :where() para ficar com especificidade baixa e não brigar com o sistema e outros módulos. */
+
+body.rd-tema-tudo,
+body.rd-tema-modulo {
+	--rd-ouro: #d4af37;
+	--rd-ouro-claro: #f3dc8c;
+	--rd-noite: #0b0d1f;
+	--rd-noite-2: #161a36;
+	--rd-texto: #f1ead6;
+	--rd-texto-suave: rgba(241, 234, 214, 0.68);
+	--rd-traco: rgba(212, 175, 55, 0.4);
+	--rd-brilho: color-mix(in srgb, var(--rd-deus) 55%, transparent);
+	--rd-ceu:
+		radial-gradient(1px 1px at 8% 22%, #ffffff90 50%, transparent 51%),
+		radial-gradient(1px 1px at 33% 64%, #ffffff70 50%, transparent 51%),
+		radial-gradient(1.5px 1.5px at 61% 12%, #ffffff80 50%, transparent 51%),
+		radial-gradient(1px 1px at 84% 48%, #ffffff70 50%, transparent 51%),
+		radial-gradient(1px 1px at 52% 88%, #ffffff60 50%, transparent 51%),
+		radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--rd-deus) 26%, transparent) 0, transparent 60%),
+		linear-gradient(180deg, var(--rd-noite-2) 0, var(--rd-noite) 100%);
+	--rd-filete: linear-gradient(90deg, transparent, var(--rd-ouro) 20%, var(--rd-ouro-claro) 50%, var(--rd-ouro) 80%, transparent);
+	--rd-fonte-titulo: "Cinzel", "Palatino Linotype", serif;
+	--rd-fonte-texto: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cabeçalho das janelas: faixa escura com filete dourado               */
+/* ------------------------------------------------------------------ */
+body.rd-tema-tudo :where(.application, .app.window-app) > .window-header,
+body:is(.rd-tema-tudo, .rd-tema-modulo) :is(.retorno-deuses, .rd-ficha-avatar) > .window-header {
+	position: relative;
+	border: none;
+	background: linear-gradient(100deg, color-mix(in srgb, var(--rd-deus) 55%, #05060f) 0%, var(--rd-noite) 70%);
+	color: var(--rd-ouro-claro);
+	box-shadow: 0 2px 0 -1px var(--rd-ouro), 0 4px 10px rgba(0, 0, 0, 0.6);
+	text-shadow: 0 1px 2px #000;
+}
+
+body.rd-tema-tudo :where(.application, .app.window-app) > .window-header :where(.window-title, h1, h4),
+body:is(.rd-tema-tudo, .rd-tema-modulo) :is(.retorno-deuses, .rd-ficha-avatar) > .window-header :where(.window-title, h1, h4) {
+	font-family: var(--rd-fonte-titulo);
+	letter-spacing: 0.06em;
+	color: var(--rd-ouro-claro);
+}
+
+body.rd-tema-tudo :where(.application, .app.window-app) > .window-header :where(button, a, i),
+body:is(.rd-tema-tudo, .rd-tema-modulo) :is(.retorno-deuses, .rd-ficha-avatar) > .window-header :where(button, a, i) {
+	color: var(--rd-ouro-claro);
+}
+
+/* ------------------------------------------------------------------ */
+/* Corpo das janelas: céu estrelado                                     */
+/* ------------------------------------------------------------------ */
+:where(body.rd-tema-tudo) :where(.application, .app.window-app),
+body.rd-tema-modulo :is(.retorno-deuses.application, .rd-ficha-avatar) {
+	--color-text-primary: var(--rd-texto);
+	--color-text-secondary: var(--rd-texto-suave);
+	--color-text-subtle: var(--rd-texto-suave);
+	--color-text-emphatic: #fff6dc;
+	--color-border: var(--rd-traco);
+	--color-form-label: var(--rd-texto);
+	--color-form-hint: var(--rd-texto-suave);
+	--background: var(--rd-noite);
+	background: var(--rd-ceu);
+	background-color: var(--rd-noite);
+	color: var(--rd-texto);
+	border: 1px solid color-mix(in srgb, var(--rd-deus) 50%, var(--rd-ouro));
+	border-radius: 8px;
+	box-shadow: 0 10px 34px rgba(0, 0, 0, 0.7), 0 0 18px color-mix(in srgb, var(--rd-deus) 25%, transparent);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) > :where(.window-content),
+body.rd-tema-modulo :is(.retorno-deuses, .rd-ficha-avatar) > .window-content {
+	background: transparent;
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) :where(input[type="text"], input[type="number"], input[type="search"], input[type="password"], select, textarea),
+body.rd-tema-modulo :is(.retorno-deuses, .rd-ficha-avatar) :where(input[type="text"], input[type="number"], input[type="search"], select, textarea) {
+	background: rgba(5, 6, 15, 0.55);
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) :where(.window-content button),
+body.rd-tema-modulo :is(.retorno-deuses, .rd-ficha-avatar) :where(.window-content button) {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01));
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) :where(.window-content button:hover),
+body.rd-tema-modulo :is(.retorno-deuses, .rd-ficha-avatar) :where(.window-content button:hover) {
+	border-color: var(--rd-deus);
+	box-shadow: 0 0 8px var(--rd-brilho);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) :where(h1, h2, h3, h4),
+body.rd-tema-modulo .retorno-deuses :where(h1, h2, h3, h4) {
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+	border-color: var(--rd-traco);
+}
+
+:where(body.rd-tema-tudo) :where(.application, .app.window-app) :where(a:hover) {
+	color: var(--rd-ouro-claro);
+	text-shadow: 0 0 6px var(--rd-brilho);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ficha de avatar: moldura na cor do deus e faixa com o nome dele      */
+/* ------------------------------------------------------------------ */
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-ficha-avatar {
+	border: 2px solid var(--rd-deus) !important;
+	box-shadow: 0 10px 34px rgba(0, 0, 0, 0.7), 0 0 26px var(--rd-brilho) !important;
+}
+
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-ficha-avatar > .window-header[data-rd-deus]::before {
+	content: "✦ " attr(data-rd-deus) " ✦";
+	position: absolute;
+	left: 50%;
+	bottom: -0.65rem;
+	z-index: 2;
+	transform: translateX(-50%);
+	padding: 0 0.6rem;
+	border: 1px solid var(--rd-ouro);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--rd-deus) 80%, #000);
+	font-family: var(--rd-fonte-titulo);
+	font-size: 0.7rem;
+	letter-spacing: 0.1em;
+	color: #fff;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-ficha-avatar > .window-header {
+	overflow: visible;
+}
+
+/* ------------------------------------------------------------------ */
+/* Interface do Foundry (só no modo "tudo")                            */
+/* ------------------------------------------------------------------ */
+:where(body.rd-tema-tudo) :where(#sidebar-content, #players-active, #players-inactive, #context-menu, #tooltip, .locked-tooltip) {
+	--color-text-primary: var(--rd-texto);
+	--color-text-secondary: var(--rd-texto-suave);
+	--color-text-subtle: var(--rd-texto-suave);
+	--color-border: var(--rd-traco);
+	background: var(--rd-ceu);
+	background-color: var(--rd-noite);
+	color: var(--rd-texto);
+	border: 1px solid var(--rd-traco);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+:where(body.rd-tema-tudo) :where(#sidebar-content) {
+	border-top: 2px solid var(--rd-ouro);
+	border-radius: 6px;
+}
+
+:where(body.rd-tema-tudo) :where(#sidebar-content) :where(.sidebar-tab, .directory-header, .directory-footer, .directory-list, .chat-log) {
+	background: transparent;
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(#sidebar-content) :where(input, select, textarea) {
+	background: rgba(5, 6, 15, 0.55);
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(#sidebar-content) :where(button) {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01));
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-texto);
+}
+
+:where(body.rd-tema-tudo) :where(#sidebar-content) .retorno-deuses-diretorio {
+	border-color: var(--rd-deus);
+	color: var(--rd-ouro-claro);
+	box-shadow: 0 0 8px var(--rd-brilho);
+}
+
+:where(body.rd-tema-tudo) :where(.chat-message) {
+	--color-text-primary: var(--rd-texto);
+	--color-text-secondary: var(--rd-texto-suave);
+	background: linear-gradient(180deg, rgba(22, 26, 54, 0.95), rgba(11, 13, 31, 0.95));
+	color: var(--rd-texto);
+	border: 1px solid var(--rd-traco);
+	border-left: 3px solid var(--rd-deus);
+	border-radius: 4px;
+}
+
+:where(body.rd-tema-tudo) :where(.chat-message) :where(.message-sender, .message-header h4) {
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+}
+
+:where(body.rd-tema-tudo) :where(.chat-message) :where(.message-metadata, .message-timestamp) {
+	color: var(--rd-texto-suave);
+}
+
+:where(body.rd-tema-tudo) :where(.chat-message) :where(.dice-total) {
+	background: rgba(0, 0, 0, 0.35);
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-ouro-claro);
+	text-shadow: 0 0 6px var(--rd-brilho);
+}
+
+:where(body.rd-tema-tudo) :where(.chat-message) :where(.dice-formula) {
+	background: rgba(0, 0, 0, 0.25);
+	border: 1px solid var(--rd-traco);
+	color: var(--rd-texto);
+}
+
+/* Botões da interface: controles de cena, abas, macros */
+:where(body.rd-tema-tudo) :where(#interface) :where(.ui-control),
+:where(body.rd-tema-tudo) :where(#hotbar) :where(.slot) {
+	--control-bg-color: var(--rd-noite);
+	--control-border-color: var(--rd-traco);
+	--control-icon-color: var(--rd-ouro-claro);
+	--control-hover-bg-color: var(--rd-noite-2);
+	--control-hover-border-color: var(--rd-deus);
+	--control-hover-icon-color: #fff;
+	--control-active-bg-color: color-mix(in srgb, var(--rd-deus) 45%, var(--rd-noite));
+	--control-active-border-color: var(--rd-ouro);
+	--control-active-icon-color: #fff;
+}
+
+:where(body.rd-tema-tudo) :where(#interface) :where(.ui-control.active, .ui-control[aria-pressed="true"]) {
+	box-shadow: 0 0 8px var(--rd-brilho);
+}
+
+:where(body.rd-tema-tudo) :where(#scene-navigation) :where(.scene.active, .scene.view) {
+	border-color: var(--rd-ouro);
+	box-shadow: 0 0 6px var(--rd-brilho);
+}
+
+:where(body.rd-tema-tudo) :where(#context-menu) :where(.context-item:hover) {
+	background: color-mix(in srgb, var(--rd-deus) 30%, transparent);
+	color: #fff;
+}
+
+/* Lista de jogadores: cada jogador com o filete do próprio deus seria ideal, mas a cor do usuário já faz esse papel. */
+:where(body.rd-tema-tudo) :where(#players) :where(.player-name) {
+	font-family: var(--rd-fonte-titulo);
+}
+
+/* Diários */
+body.rd-tema-tudo .journal-entry .journal-sidebar {
+	background: rgba(5, 6, 15, 0.55);
+	border-right: 1px solid var(--rd-traco);
+}
+
+body.rd-tema-tudo .journal-entry-page :where(h1, h2, h3) {
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+}
+
+/* ------------------------------------------------------------------ */
+/* Painéis flutuantes do módulo                                         */
+/* ------------------------------------------------------------------ */
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-painel .rd-painel-topo::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 -2px;
+	height: 1px;
+	background: var(--rd-filete);
+	pointer-events: none;
+}
+
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-painel .rd-painel-topo {
+	position: relative;
+}
+
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-painel .rd-barra-valor {
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+body:is(.rd-tema-tudo, .rd-tema-modulo) .rd-painel .rd-painel-item.da-vez {
+	box-shadow: inset 0 0 0 1px var(--rd-ouro), 0 0 10px var(--rd-brilho);
+}

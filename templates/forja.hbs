@@ -1,0 +1,58 @@
+<div class="rd-forja">
+	<section class="rd-forja-essencia" data-tooltip-direction="UP">
+		<header class="rd-forja-cabeca">
+			<img src="{{actor.img}}" alt="" data-action="abrirFicha" data-tooltip="Abrir a ficha">
+			<div>
+				<h3>{{#if deus}}<i class="{{deus.icone}}"></i> {{deus.nome}}{{else}}{{actor.nome}}{{/if}}</h3>
+				<small>{{actor.nome}} · ND {{actor.nd}}</small>
+			</div>
+		</header>
+		<h4>Essência <small>({{essencia.length}})</small></h4>
+		<ul>
+			{{#each essencia}}
+			<li data-item="{{id}}">
+				<img src="{{img}}" alt="">
+				<div>
+					<a data-action="verItem" data-tooltip="Abrir a habilidade">{{nome}}</a>
+					<small><i class="{{icone}}"></i> {{tipo}}{{#if origem}} · de {{origem}}{{/if}}</small>
+				</div>
+				<a class="rd-remover" data-action="removerItem" data-tooltip="Remover da ficha"><i class="fa-solid fa-trash"></i></a>
+			</li>
+			{{else}}
+			<li class="rd-vazio">Nenhuma habilidade na ficha.</li>
+			{{/each}}
+		</ul>
+		<p class="rd-dica"><i class="fa-solid fa-hand-pointer"></i> Arraste habilidades de qualquer compêndio para cá.</p>
+	</section>
+
+	<section class="rd-forja-busca">
+		<div class="rd-forja-filtros">
+			<input type="search" name="termo" value="{{termo}}" placeholder="Buscar habilidade ou criatura (ex.: sopro, kraken)…" autocomplete="off">
+			<nav>{{#each tipos}}<a class="{{#if ativo}}ativo{{/if}}" data-action="tipo" data-tipo="{{id}}">{{nome}}</a>{{/each}}</nav>
+		</div>
+		{{#if erro}}<p class="rd-erro"><i class="fa-solid fa-triangle-exclamation"></i> {{erro}}</p>{{/if}}
+		{{#if buscando}}<p class="rd-carregando"><i class="fa-solid fa-spinner fa-spin"></i> {{#if primeiraBusca}}Lendo as habilidades de todas as ameaças dos compêndios (só demora na primeira vez)…{{else}}Buscando…{{/if}}</p>{{/if}}
+		<ul class="rd-forja-resultados">
+			{{#each resultados}}
+			<li class="{{#if aberto}}aberto{{/if}} {{#if jaTem}}ja-tem{{/if}}" data-uuid="{{uuid}}">
+				<div class="rd-forja-linha" data-action="expandir">
+					<img src="{{img}}" alt="" loading="lazy">
+					<div>
+						<strong>{{nome}}</strong>
+						<small><i class="{{icone}}"></i> {{tipoRotulo}} · {{fonte}}{{#if nd}} (ND {{nd}}){{/if}}</small>
+						{{#unless aberto}}<p>{{resumo}}</p>{{/unless}}
+					</div>
+					<button type="button" data-action="adicionar" data-tooltip="{{#if jaTem}}Já está na ficha; adicionar outra cópia{{else}}Adicionar à ficha{{/if}}"><i class="fa-solid {{#if jaTem}}fa-check{{else}}fa-plus{{/if}}"></i></button>
+				</div>
+				{{#if aberto}}<div class="rd-descricao">{{#if detalhe}}{{{detalhe.descricao}}}{{else}}<i class="fa-solid fa-spinner fa-spin"></i>{{/if}}</div>{{/if}}
+			</li>
+			{{else}}
+			{{#unless buscando}}<li class="rd-vazio">Nenhuma habilidade encontrada.</li>{{/unless}}
+			{{/each}}
+		</ul>
+		<footer class="rd-forja-rodape">
+			<span>{{mostrando}} de {{total}}</span>
+			{{#if temMais}}<button type="button" data-action="mais">Mostrar mais</button>{{/if}}
+		</footer>
+	</section>
+</div>

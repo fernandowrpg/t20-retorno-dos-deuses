@@ -1,0 +1,19 @@
+{
+	"name": "t20-retorno-dos-deuses",
+	"version": "0.1.0",
+	"private": true,
+	"description": "O Retorno dos Deuses: cada jogador escolhe uma ameaça ND 20+ como avatar do seu deus e a customiza com habilidades de outras ameaças (Foundry VTT, Tormenta20).",
+	"type": "module",
+	"license": "MIT",
+	"foundry": {
+		"github": "fernandowrpg/t20-retorno-dos-deuses"
+	},
+	"scripts": {
+		"check": "node tools/check.mjs",
+		"build:release": "node tools/build-release.mjs",
+		"build": "npm run check && npm run build:release"
+	},
+	"devDependencies": {
+		"adm-zip": "^0.5.16"
+	}
+}

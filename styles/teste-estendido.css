@@ -1,0 +1,512 @@
+/* Teste estendido: painel flutuante, editor do mestre e cartão do chat. */
+
+.retorno-deuses.rd-painel.rd-painel-teste {
+	width: 300px;
+	--rd-sucesso: var(--rd-verde);
+	--rd-falha: var(--rd-vermelho);
+}
+
+.rd-painel-teste .rd-teste-cabeca {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.6rem 0.2rem;
+}
+
+.rd-painel-teste .rd-teste-cd {
+	flex: none;
+	padding: 0.15rem 0.55rem;
+	font-size: 1rem;
+	font-weight: bold;
+	color: var(--rd-ouro);
+	border: 1px solid var(--rd-ouro);
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.2);
+}
+
+.rd-painel-teste .rd-teste-cd[data-action] {
+	cursor: pointer;
+}
+
+/* Para o mestre, a CD escondida dos jogadores fica tracejada. */
+.rd-painel-teste .rd-teste-cd.oculta {
+	border-style: dashed;
+	opacity: 0.8;
+}
+
+.rd-painel-teste .rd-teste-cd i {
+	font-size: 0.7rem;
+}
+
+.rd-painel-teste .rd-teste-meta {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.25;
+}
+
+.rd-painel-teste .rd-teste-meta small {
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel-teste .rd-teste-contador {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.35rem 0.6rem 0.5rem;
+	border-bottom: 1px solid var(--rd-linha);
+}
+
+.rd-painel-teste .rd-teste-linha {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.rd-painel-teste .rd-teste-rotulo {
+	flex: none;
+	width: 5.2rem;
+	font-weight: bold;
+}
+
+.rd-painel-teste .sucesso .rd-teste-rotulo i {
+	color: var(--rd-sucesso);
+}
+
+.rd-painel-teste .falha .rd-teste-rotulo i {
+	color: var(--rd-falha);
+}
+
+.rd-painel-teste .rd-teste-caixas {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.rd-painel-teste .rd-teste-caixa {
+	position: relative;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--rd-texto-suave);
+	border-radius: 4px;
+	background: rgba(0, 0, 0, 0.25);
+	transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.rd-painel-teste .rd-teste-caixa[data-action] {
+	cursor: pointer;
+}
+
+.rd-painel-teste .rd-teste-caixa[data-action]:hover {
+	transform: scale(1.12);
+}
+
+.rd-painel-teste .rd-teste-caixa {
+	display: grid;
+	place-items: center;
+}
+
+.rd-painel-teste .rd-teste-caixa > i {
+	font-size: 0.75rem;
+	color: #fff;
+}
+
+.rd-painel-teste .sucesso .rd-teste-caixa.marcada {
+	border-color: var(--rd-sucesso);
+	background: var(--rd-sucesso);
+	box-shadow: 0 0 6px var(--rd-sucesso);
+}
+
+.rd-painel-teste .falha .rd-teste-caixa.marcada {
+	border-color: var(--rd-falha);
+	background: var(--rd-falha);
+	box-shadow: 0 0 6px var(--rd-falha);
+}
+
+.rd-painel-teste .rd-teste-botoes {
+	display: flex;
+	gap: 0.45rem;
+	font-size: 0.75rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel-teste .rd-teste-resultado {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	margin-top: 0.2rem;
+	padding: 0.35rem 0.5rem;
+	text-align: center;
+	border: 1px solid currentColor;
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.25);
+	animation: rd-teste-resultado 0.5s ease-out;
+}
+
+.rd-painel-teste .rd-teste-resultado strong {
+	font-size: 0.95rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.rd-painel-teste .rd-teste-resultado span {
+	color: #f4ecff;
+	font-size: 0.75rem;
+}
+
+.rd-painel-teste .rd-teste-resultado.sucesso {
+	color: var(--rd-sucesso);
+}
+
+.rd-painel-teste .rd-teste-resultado.parcial {
+	color: var(--rd-ambar);
+}
+
+.rd-painel-teste .rd-teste-resultado.fracasso {
+	color: var(--rd-falha);
+}
+
+@keyframes rd-teste-resultado {
+	from { opacity: 0; transform: scale(0.9); }
+}
+
+.rd-painel-teste .rd-teste-corpo {
+	min-height: 0;
+	overflow-y: auto;
+	padding: 0.35rem 0.6rem 0.5rem;
+	font-size: 0.75rem;
+}
+
+.rd-painel-teste .rd-teste-corpo p {
+	margin: 0.15rem 0;
+}
+
+.rd-painel-teste .rd-teste-contexto {
+	font-style: italic;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel-teste .rd-teste-abordagens {
+	width: 100%;
+	margin: 0.3rem 0;
+	border-collapse: collapse;
+	background: none;
+	border: none;
+}
+
+.rd-painel-teste .rd-teste-abordagens th {
+	padding: 0.1rem 0.25rem;
+	font-size: 0.68rem;
+	text-align: left;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--rd-texto-suave);
+	background: none;
+	border-bottom: 1px solid var(--rd-linha);
+}
+
+.rd-painel-teste .rd-teste-abordagens td {
+	padding: 0.15rem 0.25rem;
+	vertical-align: top;
+	border-bottom: 1px dashed var(--rd-linha);
+}
+
+.rd-painel-teste .rd-teste-abordagens tr:nth-child(even) {
+	background: none;
+}
+
+.rd-painel-teste .rd-teste-abordagens td:nth-child(2) {
+	font-weight: bold;
+	white-space: nowrap;
+	color: var(--rd-ouro);
+}
+
+.rd-painel-teste :is(.rd-teste-regras, .rd-teste-eventos ol, .rd-teste-segredo ul) {
+	margin: 0.25rem 0;
+	padding-left: 1rem;
+}
+
+.rd-painel-teste .rd-teste-eventos h3,
+.rd-painel-teste .rd-teste-segredo h3 {
+	margin: 0.4rem 0 0.15rem;
+	padding: 0;
+	border: none;
+	font-size: 0.78rem;
+	font-weight: bold;
+	color: var(--rd-ouro);
+}
+
+.rd-painel-teste .rd-teste-eventos li {
+	opacity: 0.65;
+}
+
+.rd-painel-teste .rd-teste-eventos li.ocorreu {
+	opacity: 1;
+	color: #ffb3b3;
+}
+
+.rd-painel-teste .rd-teste-segredo {
+	margin-top: 0.4rem;
+	padding: 0.1rem 0.4rem 0.3rem;
+	border: 1px dashed var(--rd-linha);
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.25);
+}
+
+.rd-painel-teste .rd-teste-segredo h3 {
+	color: inherit;
+	opacity: 0.85;
+}
+
+.rd-painel-teste .rd-teste-segredo li.atual {
+	color: var(--rd-ouro);
+}
+
+.rd-painel .rd-painel-rodape a {
+	white-space: nowrap;
+}
+
+.rd-painel.recolhido .rd-teste-corpo {
+	display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Editor do mestre                                                    */
+/* ------------------------------------------------------------------ */
+.retorno-deuses .rd-teste {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	height: 100%;
+	min-height: 0;
+}
+
+.retorno-deuses .rd-teste-lista {
+	overflow-y: auto;
+	padding: 0.5rem;
+	border-right: 1px solid var(--rd-borda);
+}
+
+.retorno-deuses .rd-teste-lista h4 {
+	margin: 0.6rem 0 0.25rem;
+	border: none;
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--rd-texto-suave);
+}
+
+.retorno-deuses .rd-teste-lista ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.retorno-deuses .rd-teste-lista li {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.2rem 0.3rem;
+	margin-bottom: 2px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+}
+
+.retorno-deuses .rd-teste-lista li:hover {
+	background: var(--rd-roxo-claro);
+}
+
+.retorno-deuses .rd-teste-lista li.selecionado {
+	border-color: var(--rd-ouro);
+	background: var(--rd-roxo-claro);
+}
+
+.retorno-deuses .rd-teste-guardado {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.15;
+	cursor: pointer;
+}
+
+.retorno-deuses .rd-teste-guardado small {
+	color: var(--rd-texto-suave);
+}
+
+.retorno-deuses .rd-teste-novos {
+	display: flex;
+	gap: 0.3rem;
+}
+
+.retorno-deuses .rd-teste-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.retorno-deuses .rd-teste-editor label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	font-weight: bold;
+}
+
+.retorno-deuses .rd-teste-editor label small,
+.retorno-deuses .rd-teste-editor legend small {
+	font-weight: normal;
+	color: var(--rd-texto-suave);
+}
+
+.retorno-deuses .rd-teste-editor textarea {
+	resize: vertical;
+	font-family: inherit;
+}
+
+.retorno-deuses .rd-teste-editor input,
+.retorno-deuses .rd-teste-editor textarea {
+	font-weight: normal;
+}
+
+.retorno-deuses .rd-teste-numeros {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 0.5rem;
+}
+
+.retorno-deuses .rd-teste-cd-campo {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.retorno-deuses .rd-teste-cd-oculta span {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	min-height: var(--input-height, 2rem);
+	font-weight: normal;
+}
+
+.retorno-deuses .rd-teste-resultados {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	border: 1px solid var(--rd-borda);
+	border-radius: 6px;
+}
+
+.retorno-deuses .rd-teste-editor button.ativo {
+	border-color: var(--rd-ouro);
+	box-shadow: 0 0 6px var(--rd-ouro);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cartão do chat                                                      */
+/* ------------------------------------------------------------------ */
+.rd-teste-chat {
+	overflow: hidden;
+	border: 1px solid var(--rd-ouro, #c9a227);
+	border-radius: 6px;
+}
+
+.rd-teste-chat header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.35rem 0.5rem;
+	color: #fff;
+	background: linear-gradient(120deg, #5b3a8c, #2d1b4e);
+	border-bottom: 2px solid var(--rd-ouro, #c9a227);
+}
+
+.rd-teste-chat header > i {
+	font-size: 1.3rem;
+	color: var(--rd-ouro, #c9a227);
+}
+
+.rd-teste-chat header div {
+	display: flex;
+	flex-direction: column;
+}
+
+.rd-teste-chat :is(p, ul) {
+	margin: 0.3rem 0.5rem;
+}
+
+.rd-teste-chat ul {
+	padding-left: 1rem;
+}
+
+.rd-teste-chat .sucesso {
+	color: #2f7d4a;
+}
+
+.rd-teste-chat .falha {
+	color: #a83232;
+}
+
+.rd-teste-chat-resultado.sucesso {
+	color: #2f7d4a;
+}
+
+.rd-teste-chat-resultado.parcial {
+	color: #b7791f;
+}
+
+.rd-teste-chat-resultado.fracasso {
+	color: #a83232;
+}
+
+/* ---------- Perigo complexo: rodada, trilhas e marcadores ---------- */
+
+.rd-painel-teste .rd-teste-linha.rodada .rd-teste-rotulo,
+.rd-painel-teste .rd-teste-linha.trilha .rd-teste-rotulo,
+.rd-painel-teste .rd-teste-linha.marcador .rd-teste-rotulo {
+	flex: 1;
+	width: auto;
+}
+
+.rd-painel-teste .rd-teste-linha.trilha .rd-teste-caixas,
+.rd-painel-teste .rd-teste-linha.marcador .rd-teste-contador-valor {
+	flex: none;
+}
+
+.rd-painel-teste .trilha .rd-teste-caixa.marcada {
+	border-color: var(--rd-azul, #5aa9e6);
+	background: var(--rd-azul, #5aa9e6);
+	box-shadow: 0 0 6px var(--rd-azul, #5aa9e6);
+}
+
+.rd-painel-teste .rd-teste-linha.trilha.completa {
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px var(--rd-ouro);
+}
+
+.rd-painel-teste .rd-teste-contador-valor {
+	min-width: 1.5rem;
+	text-align: center;
+	color: var(--rd-ambar, #e0a84f);
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.rd-painel-teste .rd-teste-resultado.fim {
+	color: var(--rd-ambar, #e0a84f);
+}
+
+/* Perícias das abordagens que rolam com um clique. */
+.rd-painel-teste .rd-teste-rolar {
+	display: inline-block;
+	margin: 0 0.15rem 0.1rem 0;
+	padding: 0 0.3rem;
+	border: 1px solid var(--rd-linha, rgba(244, 236, 255, 0.14));
+	border-radius: 3px;
+	white-space: nowrap;
+}
+
+.rd-painel-teste .rd-teste-rolar:hover {
+	border-color: var(--rd-ouro);
+}

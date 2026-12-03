@@ -1,0 +1,43 @@
+<div class="rd-painel-conteudo">
+	<header class="rd-painel-topo" data-tooltip="Arraste para mover; clique duplo para voltar à posição padrão">
+		<i class="fa-solid fa-skull"></i>
+		<strong>Ameaças</strong>
+		<span class="rd-painel-rodada">Rodada {{rodada}}</span>
+		<span class="rd-painel-acoes">
+			{{#unless minimizado}}<a data-action="recolher" data-tooltip="{{#if recolhido}}Mostrar ND, Defesa e condições{{else}}Mostrar só vida e mana{{/if}}"><i class="fa-solid {{#if recolhido}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></a>{{/unless}}
+			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar o painel{{else}}Minimizar o painel{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
+		</span>
+	</header>
+	<ul class="rd-painel-lista">
+		{{#each ameacas}}
+		<li class="rd-painel-item {{#if daVez}}da-vez{{/if}} {{#if caida}}caida{{/if}}" data-combatente="{{id}}">
+			<img class="rd-painel-retrato" src="{{img}}" alt="" data-action="abrirFicha" data-tooltip="Abrir a ficha">
+			<div class="rd-painel-corpo">
+				<div class="rd-painel-linha">
+					<a class="rd-painel-nome" data-action="focar" data-tooltip="Centralizar no token">{{#if daVez}}<i class="fa-solid fa-play"></i> {{/if}}{{nome}}</a>
+					{{#if oculta}}<i class="fa-solid fa-eye-slash" data-tooltip="Oculta para os jogadores"></i>{{/if}}
+					{{#if derrotada}}<i class="fa-solid fa-skull" data-tooltip="Derrotada"></i>{{/if}}
+				</div>
+				{{#each barras}}
+				<div class="rd-barra rd-barra-{{tipo}} faixa-{{faixa}}" data-tooltip="{{dica}}">
+					<span class="rd-barra-rotulo">{{rotulo}}</span>
+					<span class="rd-barra-trilho"><span class="rd-barra-nivel" style="width: {{pct}}%"></span></span>
+					<span class="rd-barra-valor">{{texto}}</span>
+				</div>
+				{{/each}}
+				<div class="rd-painel-detalhe rd-painel-dados">
+					<span data-tooltip="Iniciativa"><i class="fa-solid fa-bolt"></i> {{iniciativa}}</span>
+					{{#if nd}}<span data-tooltip="Nível de desafio">ND {{nd}}</span>{{/if}}
+					{{#if defesa}}<span data-tooltip="Defesa"><i class="fa-solid fa-shield-halved"></i> {{defesa}}</span>{{/if}}
+					{{#each condicoes}}<img class="rd-painel-condicao" src="{{img}}" alt="{{nome}}" data-tooltip="{{nome}}">{{/each}}
+					{{#if maisCondicoes}}<span data-tooltip="Outras condições">+{{maisCondicoes}}</span>{{/if}}
+				</div>
+			</div>
+		</li>
+		{{/each}}
+	</ul>
+	<footer class="rd-painel-rodape">
+		<span><i class="fa-solid fa-person"></i> {{dePe}} de {{total}} de pé</span>
+		{{#if completo}}<span data-tooltip="Soma dos PV das ameaças">PV {{pvAtual}}/{{pvMaximo}} ({{pvPct}}%)</span>{{/if}}
+	</footer>
+</div>

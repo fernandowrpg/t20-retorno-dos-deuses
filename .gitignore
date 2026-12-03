@@ -1,0 +1,10 @@
+node_modules/
+dist/
+packs/
+.build/
+extraido/
+*.log
+.DS_Store
+Thumbs.db
+assets/mapas/*.webp
+assets/mapas/*.png

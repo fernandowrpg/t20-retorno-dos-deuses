@@ -1,0 +1,63 @@
+{
+	"id": "t20-retorno-dos-deuses",
+	"title": "O Retorno dos Deuses",
+	"description": "Para mesas de Tormenta20 em que os jogadores são deuses: cada jogador escolhe uma ameaça ND 20 ou mais como avatar do seu deus e a customiza na Forja Divina com habilidades de qualquer ameaça dos compêndios. Inclui painéis flutuantes do Panteão, das ameaças e do teste estendido, e o tema Panteão, na cor do deus de cada um.",
+	"version": "0.1.0",
+	"authors": [
+		{
+			"name": "fernandowrpg"
+		}
+	],
+	"compatibility": {
+		"minimum": "13",
+		"verified": "13.351",
+		"maximum": "13"
+	},
+	"relationships": {
+		"systems": [
+			{
+				"id": "tormenta20",
+				"type": "system",
+				"compatibility": {
+					"minimum": "1.5.015",
+					"verified": "1.5.015"
+				}
+			}
+		],
+		"recommends": [
+			{
+				"id": "t20-avatares-de-arton",
+				"type": "module",
+				"reason": "Os 20 avatares do Deuses de Arton aparecem em destaque na escolha."
+			},
+			{
+				"id": "t20-escalar-ameacas",
+				"type": "module",
+				"reason": "Para levar ao ND 20 as fichas de deuses que não têm avatar."
+			}
+		]
+	},
+	"esmodules": [
+		"module/main.mjs"
+	],
+	"socket": true,
+	"styles": [
+		"styles/paineis.css",
+		"styles/teste-estendido.css",
+		"styles/retorno-deuses.css",
+		"styles/tema-panteao.css"
+	],
+	"languages": [
+		{
+			"lang": "pt-BR",
+			"name": "Português (Brasil)",
+			"path": "lang/pt-BR.json"
+		}
+	],
+	"url": "https://github.com/fernandowrpg/t20-retorno-dos-deuses",
+	"manifest": "https://github.com/fernandowrpg/t20-retorno-dos-deuses/releases/latest/download/module.json",
+	"download": "https://github.com/fernandowrpg/t20-retorno-dos-deuses/releases/download/v0.1.0/module.zip",
+	"bugs": "https://github.com/fernandowrpg/t20-retorno-dos-deuses/issues",
+	"readme": "https://github.com/fernandowrpg/t20-retorno-dos-deuses/blob/main/README.md",
+	"changelog": "https://github.com/fernandowrpg/t20-retorno-dos-deuses/blob/main/CHANGELOG.md"
+}

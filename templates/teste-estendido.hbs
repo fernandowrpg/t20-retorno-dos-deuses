@@ -1,0 +1,116 @@
+<div class="rd-janela rd-teste">
+	<nav class="rd-teste-lista">
+		<div class="rd-botoes rd-teste-novos">
+			<button type="button" data-action="novo"><i class="fa-solid fa-file"></i> Novo</button>
+			<button type="button" data-action="exemplo" data-tooltip="A Rua que Andou (Magika), para ver como fica"><i class="fa-solid fa-lightbulb"></i> Exemplo</button>
+		</div>
+		<div class="rd-botoes rd-teste-novos">
+			<button type="button" data-action="importar" data-tooltip="Notas do Vault (.md): a macro do Foundry ou o formato do template"><i class="fa-solid fa-file-import"></i> Importar</button>
+		</div>
+		<h4>Testes guardados</h4>
+		<ul>
+			{{#each salvos}}
+			<li data-indice="{{indice}}" class="{{#if atual}}selecionado{{/if}}">
+				<a data-action="carregar" class="rd-teste-guardado" data-tooltip="Usar este teste (zera o contador)">
+					<strong>{{titulo}}</strong>
+					<small>{{#if cd}}CD {{cd}} · {{/if}}{{meta}}</small>
+				</a>
+				<a data-action="excluir" data-tooltip="Excluir da lista"><i class="fa-solid fa-trash"></i></a>
+			</li>
+			{{else}}
+			<li class="rd-dica">Nenhum teste guardado. Monte um teste e use <em>Guardar</em> para reaproveitá-lo depois.</li>
+			{{/each}}
+		</ul>
+	</nav>
+	<section class="rd-teste-editor">
+		<div class="rd-botoes">
+			<button type="button" data-action="visivel" class="{{#if visivel}}ativo{{/if}}">
+				{{#if visivel}}<i class="fa-solid fa-eye-slash"></i> Esconder dos jogadores{{else}}<i class="fa-solid fa-eye"></i> Mostrar aos jogadores{{/if}}
+			</button>
+			<button type="button" data-action="zerar"><i class="fa-solid fa-rotate-left"></i> Zerar ({{resumo.sucessos}}/{{resumo.sucessosNecessarios}} · {{resumo.falhas}}/{{resumo.falhasLimite}})</button>
+			<button type="button" data-action="guardar" data-tooltip="Guarda uma cópia na lista à esquerda (substitui a de mesmo título)"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+			<button type="button" data-action="anunciar" data-tooltip="Mostra o teste e o progresso no chat"><i class="fa-solid fa-bullhorn"></i> Chat</button>
+			<button type="button" data-action="exportar" data-tooltip="Baixa a nota .md no formato do template, com a macro do Foundry"><i class="fa-solid fa-file-export"></i> Exportar</button>
+			<button type="button" data-action="copiarMacro" data-tooltip="Copia a macro do Foundry deste teste"><i class="fa-solid fa-copy"></i> Macro</button>
+		</div>
+		<p class="rd-dica">{{#if visivel}}<i class="fa-solid fa-eye"></i> O painel do teste está na tela de todos.{{else}}<i class="fa-solid fa-eye-slash"></i> O painel está escondido. Os jogadores não veem nada até você mostrar.{{/if}} O texto é salvo ao sair de cada campo.</p>
+
+		<label>Título
+			<input type="text" name="titulo" value="{{teste.titulo}}" maxlength="80" placeholder="A Rua que Andou, Fuga do Labirinto, Escalada da Torre...">
+		</label>
+		<div class="rd-teste-numeros">
+			<label>Tipo
+				<select name="tipo">
+					<option value="estendido" {{#unless resumo.complexo}}selected{{/unless}}>Teste estendido (sucessos e falhas)</option>
+					<option value="complexo" {{#if resumo.complexo}}selected{{/if}}>Perigo complexo (rodadas e trilhas)</option>
+				</select>
+			</label>
+			{{#if resumo.complexo}}
+			<label>Rodadas <small>(0: sem limite)</small>
+				<input type="number" name="rodadas" value="{{teste.rodadas}}" min="0" max="20">
+			</label>
+			{{/if}}
+		</div>
+		{{#if resumo.complexo}}
+		<label>Trilhas <small>(uma por linha: <code>Nome | meta | dica</code>; a primeira a completar é anunciada no chat)</small>
+			<textarea name="trilhas" rows="4" placeholder="Abjuração | 3&#10;Ilusão | 3">{{teste.trilhas}}</textarea>
+		</label>
+		<label>Marcadores <small>(uma por linha: <code>Nome | dica</code>; contadores livres)</small>
+			<textarea name="marcadores" rows="2" placeholder="Marcadores do Vazio | Repetir abordagem e falhar">{{teste.marcadores}}</textarea>
+		</label>
+		{{/if}}
+		<label>O que está em jogo <small>(uma frase; todos veem)</small>
+			<input type="text" name="contexto" value="{{teste.contexto}}" maxlength="200">
+		</label>
+		<div class="rd-teste-numeros">
+			<label>CD <small>(vazio: sem CD)</small>
+				<span class="rd-teste-cd-campo">
+					<input type="number" name="cd" value="{{teste.cd}}" min="0" max="99">
+				</span>
+			</label>
+			<label class="rd-teste-cd-oculta" data-tooltip="Os jogadores veem &quot;?&quot; no lugar da CD do teste e das abordagens (também no chat). Você continua vendo os números.">Jogadores veem a CD?
+				<span><input type="checkbox" name="cdOculta" {{#if teste.cdOculta}}checked{{/if}}> Esconder</span>
+			</label>
+			<label>Sucessos necessários
+				<input type="number" name="sucessosNecessarios" value="{{teste.sucessosNecessarios}}" min="1" max="10">
+			</label>
+			<label>Limite de falhas
+				<input type="number" name="falhasLimite" value="{{teste.falhasLimite}}" min="1" max="10">
+			</label>
+			<label>Cada teste representa
+				<input type="text" name="intervalo" value="{{teste.intervalo}}" maxlength="60" placeholder="1 rodada, 10 minutos, 1 hora, 1 dia">
+			</label>
+		</div>
+		<label>Perícias principais
+			<input type="text" name="principais" value="{{teste.principais}}" maxlength="200" placeholder="Perícia A, Perícia B">
+		</label>
+		<label>Perícias alternativas <small>(CD +5)</small>
+			<input type="text" name="alternativas" value="{{teste.alternativas}}" maxlength="200" placeholder="Perícia C">
+		</label>
+		<label>Abordagens <small>(uma por linha: <code>Perícia | CD | descrição</code>; sem CD usa a do teste; **negrito** e *itálico*)</small>
+			<textarea name="abordagens" rows="6">{{teste.abordagens}}</textarea>
+		</label>
+		<label>Regras especiais <small>(uma por linha; todos veem)</small>
+			<textarea name="regras" rows="3" placeholder="Mesma perícia em duas rodadas seguidas: +5 na CD...">{{teste.regras}}</textarea>
+		</label>
+		<label>Eventos por falha <small>(um por linha, na ordem: 1ª falha, 2ª falha, fracasso; os jogadores veem cada um quando a falha acontece)</small>
+			<textarea name="eventos" rows="4">{{teste.eventos}}</textarea>
+		</label>
+		<fieldset class="rd-teste-resultados">
+			<legend>Resultado <small>(aparece para todos quando o teste termina)</small></legend>
+			<label>Sucesso total
+				<input type="text" name="total" value="{{teste.total}}" maxlength="300">
+			</label>
+			<label>Sucesso parcial <small>(venceu com {{resumo.falhasParcial}} falha(s))</small>
+				<input type="text" name="parcial" value="{{teste.parcial}}" maxlength="300">
+			</label>
+			<label>Fracasso
+				<input type="text" name="fracasso" value="{{teste.fracasso}}" maxlength="300">
+			</label>
+		</fieldset>
+		<label><span><i class="fa-solid fa-eye-slash"></i> Notas do mestre <small>(só o mestre vê)</small></span>
+			<textarea name="segredo" rows="3">{{teste.segredo}}</textarea>
+		</label>
+		<p class="rd-dica">Formato do template <em>T20 - Teste Estendido</em>: em geral 4–5 sucessos antes de 3 falhas. Ajudar (CD 10) dá +2 no próximo teste e não conta como sucesso.</p>
+	</section>
+</div>

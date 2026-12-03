@@ -1,0 +1,54 @@
+<div class="rd-painel-conteudo">
+	<header class="rd-painel-topo" data-tooltip="Arraste para mover; clique duplo para voltar à posição padrão">
+		<i class="fa-solid fa-sun"></i>
+		<strong>Panteão</strong>
+		<span class="rd-painel-acoes">
+			{{#if podeEscolher}}<a data-action="escolher" class="rd-destaque" data-tooltip="Escolher o seu avatar"><i class="fa-solid fa-hand-sparkles"></i></a>{{/if}}
+			{{#if gm}}<a data-action="teste" data-tooltip="Teste estendido"><i class="fa-solid fa-dice-d20"></i></a>{{/if}}
+			{{#unless minimizado}}<a data-action="recolher" data-tooltip="{{#if recolhido}}Mostrar detalhes{{else}}Mostrar só vida e mana{{/if}}"><i class="fa-solid {{#if recolhido}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></a>{{/unless}}
+			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar o painel{{else}}Minimizar o painel{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
+		</span>
+	</header>
+	<ul class="rd-painel-lista">
+		{{#each deuses}}
+		<li class="rd-painel-item rd-deus-item {{#if meu}}meu{{/if}}" data-actor="{{id}}" style="--rd-deus: {{deus.cor}}">
+			<span class="rd-painel-foto">
+				<img class="rd-painel-retrato" src="{{img}}" alt="" data-action="abrirFicha" data-tooltip="Abrir a ficha de {{nome}}">
+				<span class="rd-brasao" data-tooltip="{{deus.nome}}"><i class="{{deus.icone}}"></i></span>
+			</span>
+			<div class="rd-painel-corpo">
+				<div class="rd-painel-linha">
+					<a class="rd-painel-nome" data-action="focar" data-tooltip="Centralizar no token">{{deus.nome}}</a>
+					{{#if ../forja}}{{#if dono}}<a class="rd-painel-forja" data-action="forja" data-tooltip="Forja Divina: trocar habilidades"><i class="fa-solid fa-fire-flame-curved"></i></a>{{/if}}{{/if}}
+					{{#if @root.gm}}<a class="rd-painel-liberar" data-action="liberar" data-tooltip="Liberar uma nova escolha para {{jogador}}"><i class="fa-solid fa-link-slash"></i></a>{{/if}}
+				</div>
+				{{#each barras}}
+				<div class="rd-barra rd-barra-{{tipo}} faixa-{{faixa}}" data-tooltip="{{dica}}">
+					<span class="rd-barra-rotulo">{{rotulo}}</span>
+					<span class="rd-barra-trilho"><span class="rd-barra-nivel" style="width: {{pct}}%"></span></span>
+					<span class="rd-barra-valor">{{texto}}</span>
+				</div>
+				{{/each}}
+				<div class="rd-painel-detalhe rd-painel-dados">
+					<span data-tooltip="Ficha"><i class="fa-solid fa-user-astronaut"></i> {{nome}}</span>
+					<span data-tooltip="Nível de desafio">ND {{nd}}</span>
+					<span class="{{#if online}}online{{/if}}" data-tooltip="Jogador"><i class="fa-solid fa-circle-user"></i> {{jogador}}</span>
+				</div>
+			</div>
+		</li>
+		{{else}}
+		<li class="rd-painel-vazio">Nenhum deus desceu a Arton ainda.</li>
+		{{/each}}
+	</ul>
+	{{#if semAvatar.length}}
+	<footer class="rd-painel-rodape rd-sem-avatar">
+		<span><i class="fa-solid fa-hourglass-half"></i> Sem avatar:</span>
+		{{#each semAvatar}}
+		<span class="rd-jogador {{#if online}}online{{/if}}">{{nome}}
+			<a data-action="escolher" data-usuario="{{id}}" data-tooltip="Escolher por {{nome}}"><i class="fa-solid fa-hand-sparkles"></i></a>
+			{{#if online}}<a data-action="pedirEscolha" data-usuario="{{id}}" data-tooltip="Abrir a escolha na tela de {{nome}}"><i class="fa-solid fa-bell"></i></a>{{/if}}
+		</span>
+		{{/each}}
+	</footer>
+	{{/if}}
+</div>

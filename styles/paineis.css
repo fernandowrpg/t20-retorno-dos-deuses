@@ -1,0 +1,500 @@
+	border-radius: 6px;
+	padding: 0.5rem 0.75rem;
+	margin: 0.75rem 0;
+	background: rgba(183, 121, 31, 0.08);
+}
+
+.retorno-deuses.rd-painel {
+	--rd-roxo: #b99cf0;
+	--rd-verde: #5cc28a;
+	--rd-vermelho: #e06c6c;
+	--rd-ambar: #e0a84f;
+	--rd-azul: #5aa9e6;
+	--rd-texto-suave: rgba(244, 236, 255, 0.7);
+	--rd-linha: rgba(244, 236, 255, 0.14);
+	position: fixed;
+	z-index: calc(var(--z-index-ui, 60) + 1);
+	width: 290px;
+	max-height: 70vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	color: #f4ecff;
+	background: rgba(29, 18, 48, 0.93);
+	border: 1px solid var(--rd-ouro);
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+	font-size: 0.8125rem;
+	line-height: 1.25;
+	pointer-events: all;
+}
+
+.retorno-deuses.rd-painel-ameacas {
+	width: 270px;
+}
+
+.rd-painel.arrastando {
+	opacity: 0.85;
+	user-select: none;
+}
+
+.rd-painel .rd-painel-conteudo {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.rd-painel .rd-painel-topo {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.3rem 0.5rem;
+	background: linear-gradient(120deg, #5b3a8c 0%, #2d1b4e 100%);
+	border-bottom: 2px solid var(--rd-ouro);
+	cursor: grab;
+}
+
+.rd-painel.arrastando .rd-painel-topo {
+	cursor: grabbing;
+}
+
+/* Minimizado, o painel vira um ícone redondo que flutua, pode ser arrastado e preso num canto.
+   As regras usam !important porque os temas (Scriptorium e planos) mexem na mesma moldura com seletores mais fortes. */
+.rd-painel.minimizado .rd-painel-conteudo > :not(.rd-painel-topo) {
+	display: none;
+}
+
+.retorno-deuses.rd-painel.minimizado {
+	box-sizing: border-box !important;
+	width: 44px !important;
+	height: 44px !important;
+	padding: 0 !important;
+	overflow: visible !important;
+	border-width: 2px !important;
+	border-style: solid !important;
+	border-radius: 50% !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6) !important;
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.retorno-deuses.rd-painel.minimizado:hover {
+	transform: scale(1.08);
+}
+
+.retorno-deuses.rd-painel.minimizado .rd-painel-conteudo {
+	height: 100%;
+}
+
+.rd-painel.minimizado .rd-painel-topo {
+	position: relative !important;
+	justify-content: center;
+	height: 100%;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 50% !important;
+	cursor: pointer;
+}
+
+.rd-painel.minimizado .rd-painel-topo > :not(:first-child, .rd-icone-selo) {
+	display: none !important;
+}
+
+.rd-painel.minimizado .rd-painel-topo::before,
+.rd-painel.minimizado .rd-painel-topo::after {
+	display: none !important;
+}
+
+.rd-painel.minimizado .rd-painel-topo > i:first-child {
+	font-size: 1.2rem;
+}
+
+.rd-painel.minimizado .rd-icone-selo {
+	position: absolute;
+	top: -5px;
+	right: -5px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 4px;
+	border-radius: 9px;
+	background: #c0392b;
+	color: #fff;
+	font-size: 0.68rem;
+	font-weight: bold;
+	line-height: 18px;
+	text-align: center;
+	text-shadow: none;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* Perto de um canto durante o arraste: avisa que o ícone vai ficar preso ali. */
+.retorno-deuses.rd-painel.minimizado.ima {
+	box-shadow: 0 0 0 3px var(--rd-ouro), 0 0 14px var(--rd-ouro) !important;
+}
+
+.rd-painel .rd-painel-topo strong {
+	flex: 1;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	font-size: 0.75rem;
+}
+
+.rd-painel .rd-painel-rodada {
+	font-size: 0.75rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-acoes {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.rd-painel a {
+	color: inherit;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.rd-painel a:hover {
+	text-shadow: 0 0 6px var(--rd-ouro);
+}
+
+.rd-painel .rd-painel-lista {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.rd-painel .rd-painel-item {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.4rem 0.5rem;
+	border-bottom: 1px solid var(--rd-linha);
+	border-left: 3px solid transparent;
+}
+
+.rd-painel .rd-painel-item:last-child {
+	border-bottom: none;
+}
+
+.rd-painel .rd-painel-item.da-vez {
+	border-left-color: var(--rd-ouro);
+	background: rgba(201, 162, 39, 0.14);
+}
+
+.rd-painel .rd-painel-item.caida {
+	opacity: 0.55;
+}
+
+.rd-painel .rd-painel-item.caida .rd-painel-nome {
+	text-decoration: line-through;
+}
+
+.rd-painel .rd-painel-retrato {
+	flex: 0 0 36px;
+	width: 36px;
+	height: 36px;
+	object-fit: cover;
+	border: 2px solid var(--rd-cor, var(--rd-ouro));
+	border-radius: 50%;
+	background: #1d1230;
+	cursor: pointer;
+}
+
+/* Retrato com o brasão do grêmio no canto: escudo na cor do grêmio com o ícone dele. */
+.rd-painel .rd-painel-foto {
+	position: relative;
+	flex: 0 0 36px;
+	align-self: flex-start;
+	width: 36px;
+	height: 36px;
+}
+
+.rd-painel .rd-painel-foto .rd-painel-retrato {
+	display: block;
+}
+
+.rd-painel .rd-brasao {
+	position: absolute;
+	right: -5px;
+	bottom: -6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 22px;
+	clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
+	background: linear-gradient(160deg, color-mix(in srgb, var(--rd-cor) 70%, #fff6c9), var(--rd-cor) 55%, color-mix(in srgb, var(--rd-cor) 60%, #000));
+	color: #fff;
+	font-size: 0.65rem;
+	text-shadow: 0 1px 2px #000;
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+	cursor: help;
+}
+
+.rd-painel .rd-brasao > i {
+	margin-bottom: 4px;
+}
+
+.rd-painel .rd-painel-acoes a.ativo {
+	color: var(--rd-ouro);
+}
+
+.rd-painel .rd-painel-ficha {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	margin-top: 0.15rem;
+	padding-top: 0.3rem;
+	border-top: 1px dashed var(--rd-linha);
+	font-size: 0.8rem;
+}
+
+.rd-painel .rd-painel-gremio {
+	color: color-mix(in srgb, var(--rd-cor) 55%, #fff);
+	font-weight: bold;
+}
+
+.rd-painel .rd-painel-gremio span {
+	font-weight: normal;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-gremio.sem-gremio {
+	color: var(--rd-texto-suave);
+	font-weight: normal;
+	font-style: italic;
+}
+
+.rd-painel .rd-painel-pericias {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.rd-painel .rd-painel-pericias li {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin: 0;
+	padding: 0.05rem 0.15rem 0.05rem 0.45rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.06);
+	font-size: 0.8rem;
+	white-space: nowrap;
+}
+
+/* O bônus vai numa pastilha própria, com algarismos alinhados, para ser lido de relance. */
+.rd-painel .rd-painel-pericias strong {
+	min-width: 1.6rem;
+	padding: 0 0.3rem;
+	border-radius: 999px;
+	background: #f1d98a;
+	color: #2a1a05;
+	font-family: system-ui, "Segoe UI", sans-serif;
+	font-size: 0.75rem;
+	font-weight: 700;
+	font-variant-numeric: lining-nums tabular-nums;
+	text-align: center;
+	line-height: 1.35;
+}
+
+.rd-painel .rd-painel-corpo {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.rd-painel .rd-painel-linha {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.rd-painel .rd-painel-nome {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: bold;
+}
+
+.rd-painel .rd-painel-nome i {
+	color: var(--rd-ouro);
+	font-size: 0.7rem;
+}
+
+.rd-painel .rd-painel-matricula {
+	flex: 0 0 auto;
+	padding: 0.05rem 0.45rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 999px;
+	font-size: 0.72rem;
+	white-space: nowrap;
+}
+
+.rd-painel .rd-painel-matricula.aberta {
+	border-color: var(--rd-ouro);
+	background: rgba(201, 162, 39, 0.28);
+	font-weight: bold;
+}
+
+.rd-painel .rd-barra {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.72rem;
+}
+
+.rd-painel .rd-barra-rotulo {
+	flex: 0 0 1.4rem;
+	color: var(--rd-texto-suave);
+	font-weight: bold;
+}
+
+.rd-painel .rd-barra-trilho {
+	flex: 1;
+	height: 7px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+}
+
+.rd-painel .rd-barra-nivel {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--rd-verde);
+	transition: width 0.3s ease;
+}
+
+.rd-painel .rd-barra-pv.faixa-ferido .rd-barra-nivel {
+	background: var(--rd-ambar);
+}
+
+.rd-painel .rd-barra-pv.faixa-critico .rd-barra-nivel {
+	background: var(--rd-vermelho);
+}
+
+.rd-painel .rd-barra-pm .rd-barra-nivel {
+	background: var(--rd-azul);
+}
+
+.rd-painel .rd-barra-valor {
+	flex: 0 0 auto;
+	min-width: 3.2rem;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.rd-painel .rd-barra-pv.faixa-critico .rd-barra-valor,
+.rd-painel .rd-barra-pv.faixa-caido .rd-barra-valor {
+	color: var(--rd-vermelho);
+	font-weight: bold;
+}
+
+.rd-painel.recolhido .rd-painel-detalhe {
+	display: none;
+}
+
+.rd-painel .rd-painel-detalhe {
+	font-size: 0.72rem;
+}
+
+.rd-painel .rd-painel-notas {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.4rem;
+	margin-top: 0.1rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-media strong {
+	color: #f4ecff;
+}
+
+.rd-painel .rd-painel-contagem {
+	display: flex;
+	gap: 0.6rem;
+}
+
+.rd-painel .situacao-aprovado {
+	color: var(--rd-verde);
+}
+
+.rd-painel .situacao-reprovado {
+	color: var(--rd-vermelho);
+}
+
+.rd-painel .situacao-recuperacao {
+	color: var(--rd-ambar);
+}
+
+.rd-painel .situacao-trancado {
+	color: var(--rd-texto-suave);
+	text-decoration: line-through;
+}
+
+.rd-painel .rd-painel-disciplinas {
+	list-style: none;
+	margin: 0.15rem 0 0;
+	padding: 0.15rem 0 0;
+	border-top: 1px dashed var(--rd-linha);
+}
+
+.rd-painel .rd-painel-disciplinas li {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.rd-painel .rd-painel-disciplinas span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: #f4ecff;
+}
+
+.rd-painel .rd-painel-vazio {
+	margin: 0;
+	font-style: italic;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-dados {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.15rem 0.55rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-condicao {
+	width: 16px;
+	height: 16px;
+	border: none;
+	object-fit: contain;
+}
+
+.rd-painel .rd-painel-rodape {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.25rem 0.5rem;
+	border-top: 1px solid var(--rd-linha);
+	font-size: 0.72rem;
+	color: var(--rd-texto-suave);
+}
+

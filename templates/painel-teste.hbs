@@ -1,0 +1,100 @@
+<div class="rd-painel-conteudo">
+	<header class="rd-painel-topo" data-tooltip="Arraste para mover; clique duplo para voltar à posição padrão">
+		<i class="fa-solid fa-dice-d20"></i>
+		<strong>{{titulo}}</strong>
+		{{#if complexo}}<span class="rd-painel-rodada" data-tooltip="Rodada">{{rodadaTexto}}</span>{{else}}<span class="rd-painel-rodada" data-tooltip="Sucessos e falhas">{{sucessos}}/{{sucessosNecessarios}} · {{falhas}}/{{falhasLimite}}</span>{{/if}}
+		<span class="rd-painel-acoes">
+			{{#if gm}}<a data-action="editar" data-tooltip="Editar o teste estendido"><i class="fa-solid fa-pen-to-square"></i></a>{{/if}}
+			{{#unless minimizado}}<a data-action="recolher" data-tooltip="{{#if recolhido}}Mostrar abordagens e eventos{{else}}Mostrar só o contador{{/if}}"><i class="fa-solid {{#if recolhido}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></a>{{/unless}}
+			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar o painel{{else}}Minimizar o painel{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
+		</span>
+	</header>
+	<div class="rd-teste-cabeca">
+		<span class="rd-teste-cd {{#if cdOculta}}oculta{{/if}}" data-tooltip="{{cdDica}}" {{#if gm}}data-action="cdOculta"{{/if}}>CD {{#if cd}}{{cd}}{{else}}—{{/if}}{{#if gm}}{{#if cdOculta}} <i class="fa-solid fa-eye-slash"></i>{{/if}}{{/if}}</span>
+		<span class="rd-teste-meta">{{#if complexo}}<span><strong>Perigo complexo</strong>{{#if rodadas}} · {{rodadas}} rodadas{{/if}}</span>{{else}}<span><strong>{{sucessosNecessarios}} sucessos</strong> antes de <strong>{{falhasLimite}} falhas</strong></span>{{/if}}{{#if intervalo}}<small><i class="fa-regular fa-hourglass-half"></i> Cada teste: {{intervalo}}</small>{{/if}}</span>
+	</div>
+	<div class="rd-teste-contador">
+		{{#if complexo}}
+		<div class="rd-teste-linha rodada">
+			<span class="rd-teste-rotulo"><i class="fa-regular fa-hourglass-half"></i> Rodada <strong>{{rodadaTexto}}</strong></span>
+			<span></span>
+			{{#if gm}}<span class="rd-teste-botoes"><a data-action="rodada" data-delta="-1" data-tooltip="Voltar uma rodada"><i class="fa-solid fa-backward-step"></i></a><a data-action="rodada" data-delta="1" data-tooltip="Próxima rodada"><i class="fa-solid fa-forward-step"></i></a></span>{{/if}}
+		</div>
+		{{#each trilhas}}
+		<div class="rd-teste-linha trilha {{#if completa}}completa{{/if}}" {{#if dica}}data-tooltip="{{dica}}"{{/if}}>
+			<span class="rd-teste-rotulo">{{nome}} <strong>{{valor}}/{{meta}}</strong></span>
+			<span class="rd-teste-caixas">{{#each caixas}}<span class="rd-teste-caixa {{#if marcada}}marcada{{/if}}">{{#if marcada}}<i class="fa-solid fa-check"></i>{{/if}}</span>{{/each}}</span>
+			{{#if ../gm}}<span class="rd-teste-botoes"><a data-action="contador" data-nome="{{nome}}" data-delta="-1"><i class="fa-solid fa-minus"></i></a><a data-action="contador" data-nome="{{nome}}" data-delta="1"><i class="fa-solid fa-plus"></i></a></span>{{/if}}
+		</div>
+		{{/each}}
+		{{#each marcadores}}
+		<div class="rd-teste-linha marcador" {{#if dica}}data-tooltip="{{dica}}"{{/if}}>
+			<span class="rd-teste-rotulo"><i class="fa-solid fa-circle-half-stroke"></i> {{nome}}</span>
+			<strong class="rd-teste-contador-valor">{{valor}}</strong>
+			{{#if ../gm}}<span class="rd-teste-botoes"><a data-action="contador" data-nome="{{nome}}" data-delta="-1"><i class="fa-solid fa-minus"></i></a><a data-action="contador" data-nome="{{nome}}" data-delta="1"><i class="fa-solid fa-plus"></i></a></span>{{/if}}
+		</div>
+		{{/each}}
+		{{else}}
+		<div class="rd-teste-linha sucesso">
+			<span class="rd-teste-rotulo"><i class="fa-solid fa-check"></i> Sucessos</span>
+			<span class="rd-teste-caixas">
+				{{#each caixasSucesso}}<span class="rd-teste-caixa {{#if marcada}}marcada{{/if}}" {{#if ../gm}}data-action="caixa" data-tipo="sucessos" data-indice="{{indice}}"{{/if}}>{{#if marcada}}<i class="fa-solid fa-check"></i>{{/if}}</span>{{/each}}
+			</span>
+			{{#if gm}}<span class="rd-teste-botoes"><a data-action="marcar" data-tipo="sucessos" data-delta="-1" data-tooltip="Desmarcar um sucesso"><i class="fa-solid fa-minus"></i></a><a data-action="marcar" data-tipo="sucessos" data-delta="1" data-tooltip="Marcar um sucesso"><i class="fa-solid fa-plus"></i></a></span>{{/if}}
+		</div>
+		<div class="rd-teste-linha falha">
+			<span class="rd-teste-rotulo"><i class="fa-solid fa-xmark"></i> Falhas</span>
+			<span class="rd-teste-caixas">
+				{{#each caixasFalha}}<span class="rd-teste-caixa {{#if marcada}}marcada{{/if}}" {{#if ../gm}}data-action="caixa" data-tipo="falhas" data-indice="{{indice}}"{{/if}}>{{#if marcada}}<i class="fa-solid fa-xmark"></i>{{/if}}</span>{{/each}}
+			</span>
+			{{#if gm}}<span class="rd-teste-botoes"><a data-action="marcar" data-tipo="falhas" data-delta="-1" data-tooltip="Desmarcar uma falha"><i class="fa-solid fa-minus"></i></a><a data-action="marcar" data-tipo="falhas" data-delta="1" data-tooltip="Marcar uma falha"><i class="fa-solid fa-plus"></i></a></span>{{/if}}
+		</div>
+		{{/if}}
+		{{#if terminado}}
+		<div class="rd-teste-resultado {{situacao}}">
+			<strong>{{rotuloSituacao}}</strong>{{#if resultado}}<span>{{{resultado}}}</span>{{/if}}
+		</div>
+		{{/if}}
+	</div>
+	<div class="rd-teste-corpo rd-painel-detalhe">
+		{{#if contexto}}<p class="rd-teste-contexto">{{{contexto}}}</p>{{/if}}
+		{{#if principais}}<p><strong>Perícias principais:</strong> {{{principais}}}</p>{{/if}}
+		{{#if alternativas}}<p><strong>Alternativas (CD +5):</strong> {{{alternativas}}}</p>{{/if}}
+		{{#if abordagens.length}}
+		<table class="rd-teste-abordagens">
+			<thead><tr><th>Perícia</th><th>CD</th><th>Abordagem</th></tr></thead>
+			<tbody>
+				{{#each abordagens}}<tr><td>{{#if temRolagem}}{{#each rolaveis}}{{#if rolavel}}<a class="rd-teste-rolar" data-action="rolar" data-pericia="{{nome}}" data-cd="{{cd}}" data-tooltip="Rolar {{nome}} com o token selecionado ou o seu personagem"><i class="fa-solid fa-dice-d20"></i> {{nome}}</a>{{else}}<span>{{nome}}</span>{{/if}} {{/each}}{{else}}{{{pericia}}}{{/if}}</td><td>{{cd}}</td><td>{{{descricao}}}</td></tr>{{/each}}
+			</tbody>
+		</table>
+		{{/if}}
+		{{#if regras.length}}
+		<ul class="rd-teste-regras">{{#each regras}}<li>{{{this}}}</li>{{/each}}</ul>
+		{{/if}}
+		{{#if eventos.length}}
+		<section class="rd-teste-eventos">
+			<h3><i class="fa-solid fa-bolt"></i> {{#if gm}}Eventos por falha{{else}}O que deu errado{{/if}}</h3>
+			<ol>{{#each eventos}}<li class="{{#if ocorreu}}ocorreu{{/if}}" value="{{numero}}">{{{texto}}}</li>{{/each}}</ol>
+		</section>
+		{{/if}}
+		{{#if resultadosMestre.length}}
+		<section class="rd-teste-segredo">
+			<h3><i class="fa-solid fa-eye-slash"></i> Resultados (só o mestre vê)</h3>
+			<ul>{{#each resultadosMestre}}<li class="{{#if atual}}atual{{/if}}"><strong>{{rotulo}}:</strong> {{{texto}}}</li>{{/each}}</ul>
+			{{#each segredo}}<p>{{{this}}}</p>{{/each}}
+		</section>
+		{{else}}{{#if segredo.length}}
+		<section class="rd-teste-segredo">
+			<h3><i class="fa-solid fa-eye-slash"></i> Só o mestre vê</h3>
+			{{#each segredo}}<p>{{{this}}}</p>{{/each}}
+		</section>
+		{{/if}}{{/if}}
+	</div>
+	{{#if gm}}
+	<footer class="rd-painel-rodape">
+		<span>{{#if terminado}}{{rotuloSituacao}}{{else}}{{#if complexo}}Use + e − nas trilhas{{else}}Clique nas caixas para marcar{{/if}}{{/if}}</span>
+		<a data-action="copiarMacro" data-tooltip="Copiar a macro do Foundry deste teste (para colar no Vault ou numa macro)"><i class="fa-solid fa-copy"></i></a>
+		<a data-action="zerar" data-tooltip="Zerar o progresso"><i class="fa-solid fa-rotate-left"></i> Zerar</a>
+	</footer>
+	{{/if}}
+</div>

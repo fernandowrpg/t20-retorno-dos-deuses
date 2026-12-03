@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0
+
+- Escolha do avatar ao entrar: cada jogador escolhe uma ameaça de ND 20 ou mais dos compêndios (os avatares dos deuses em destaque) e o deus que ela encarna. Um avatar por jogador; o mestre libera uma nova escolha.
+- Forja Divina: o dono do avatar adiciona e remove habilidades, ataques e magias de qualquer ameaça dos compêndios, com busca e arrastar e soltar. O mestre recebe um recado de cada mudança.
+- Painéis flutuantes do Panteão (jogadores), das ameaças e do teste estendido, vindos da Academia Arcana.
+- Tema Panteão: céu cósmico e dourado, com a cor do deus de cada jogador e de cada ficha de avatar.

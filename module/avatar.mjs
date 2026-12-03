@@ -1,0 +1,335 @@
+import { MODULO, MODULO_AVATARES, opcao } from "./config.mjs";
+import { DEUSES_POR_ID, DEUS_LIVRE, deusDoNome } from "./data/deuses.mjs";
+import { ndNumero, normalizar, textoPuro } from "./logica.mjs";
+
+/*
+ * Avatar de um jogador: uma ficha de ameaça (npc) do mundo com a flag
+ *   flags.t20-retorno-dos-deuses.avatar = { usuario, deus, nomeDeus, cor, origem }
+ * Cada jogador tem no máximo um avatar. A escolha e a Forja Divina leem os compêndios pelo mestre conectado
+ * (os jogadores nem sempre podem abrir os compêndios de ameaças), por meio do socket do módulo.
+ */
+
+const FLAG = "avatar";
+const PASTA = "Panteão";
+const TIPOS_HABILIDADE = new Set(["poder", "arma", "magia"]);
+const CANAL = `module.${MODULO}`;
+
+/* ---------- Leitura ---------- */
+
+export function dadosAvatar(actor) {
+	return actor?.getFlag?.(MODULO, FLAG) ?? null;
+}
+
+export function ehAvatar(actor) {
+	return !!dadosAvatar(actor);
+}
+
+export function avataresDoMundo() {
+	return game.actors.filter(ehAvatar);
+}
+
+export function avatarDoUsuario(usuario = game.user) {
+	return avataresDoMundo().find((a) => dadosAvatar(a).usuario === usuario.id) ?? null;
+}
+
+export function deusDoAvatar(actor) {
+	const dados = dadosAvatar(actor);
+	if (!dados) return null;
+	const base = DEUSES_POR_ID.get(dados.deus) ?? DEUS_LIVRE;
+	return { ...base, nome: dados.nomeDeus || base.nome, cor: dados.cor || base.cor };
+}
+
+export function corDoAvatar(actor) {
+	return deusDoAvatar(actor)?.cor ?? null;
+}
+
+/* ---------- Pedidos ao mestre (socket) ---------- */
+
+const pendentes = new Map();
+
+function gmResponsavel() {
+	return game.user.isGM && game.users.activeGM?.isSelf;
+}
+
+export function registrarSocket() {
+	game.socket.on(CANAL, async (msg) => {
+		if (msg?.tipo === "pedido" && gmResponsavel()) {
+			const usuario = game.users.get(msg.usuario);
+			let resposta = null;
+			let erro = null;
+			try {
+				if (!ACOES[msg.acao]) throw new Error(`Ação desconhecida: ${msg.acao}`);
+				resposta = await ACOES[msg.acao](msg.dados ?? {}, usuario);
+			} catch (e) {
+				console.error(`${MODULO} |`, e);
+				erro = e.message;
+			}
+			game.socket.emit(CANAL, { tipo: "resposta", id: msg.id, usuario: msg.usuario, resposta, erro });
+		} else if (msg?.tipo === "resposta" && msg.usuario === game.user.id) {
+			const p = pendentes.get(msg.id);
+			if (!p) return;
+			pendentes.delete(msg.id);
+			clearTimeout(p.relogio);
+			if (msg.erro) p.rejeitar(new Error(msg.erro));
+			else p.resolver(msg.resposta);
+		} else if (msg?.tipo === "abrirEscolha" && msg.usuario === game.user.id) {
+			Hooks.callAll(`${MODULO}.abrirEscolha`);
+		}
+	});
+}
+
+/* Executa uma ação no mestre: direto se o usuário é mestre, pelo socket se é jogador. */
+export async function chamar(acao, dados = {}) {
+	if (game.user.isGM) return ACOES[acao](dados, game.user);
+	if (!game.users.activeGM) throw new Error(game.i18n.localize("RETORNO.Aviso.SemMestre"));
+	const id = foundry.utils.randomID();
+	return new Promise((resolver, rejeitar) => {
+		const relogio = setTimeout(() => {
+			pendentes.delete(id);
+			rejeitar(new Error(game.i18n.localize("RETORNO.Aviso.MestreNaoRespondeu")));
+		}, 60000);
+		pendentes.set(id, { resolver, rejeitar, relogio });
+		game.socket.emit(CANAL, { tipo: "pedido", id, usuario: game.user.id, acao, dados });
+	});
+}
+
+/* O mestre pede para um jogador abrir a janela de escolha. */
+export function pedirEscolha(usuarioId) {
+	game.socket.emit(CANAL, { tipo: "abrirEscolha", usuario: usuarioId });
+}
+
+/* ---------- Catálogo dos compêndios (roda no mestre) ---------- */
+
+let cacheAmeacas = null;
+let cacheHabilidades = null;
+let carregandoHabilidades = null;
+
+export function limparCaches() {
+	cacheAmeacas = null;
+	cacheHabilidades = null;
+	carregandoHabilidades = null;
+}
+
+function pacotesDeAtores() {
+	return game.packs.filter((p) => p.documentName === "Actor" && (!p.metadata.system || p.metadata.system === game.system.id));
+}
+
+function ehFichaDeAvatar(pacote, entrada) {
+	return pacote.metadata.packageName === MODULO_AVATARES || /^avatar d[aeo] /i.test(entrada.name);
+}
+
+async function catalogoAmeacas() {
+	if (cacheAmeacas) return filtrarCatalogo(cacheAmeacas);
+	const lista = [];
+	for (const pacote of pacotesDeAtores()) {
+		const indice = await pacote.getIndex({ fields: ["type", "img", "system.attributes.nd", "system.detalhes.tipo", "system.detalhes.divindade", `flags.${MODULO_AVATARES}`] });
+		for (const e of indice) {
+			if (e.type !== "npc") continue;
+			const extra = foundry.utils.getProperty(e, `flags.${MODULO_AVATARES}`) ?? {};
+			const ndBruto = extra.nd ?? foundry.utils.getProperty(e, "system.attributes.nd");
+			const avatar = ehFichaDeAvatar(pacote, e);
+			const deus = DEUSES_POR_ID.get(extra.avatar) ?? (avatar ? deusDoNome(e.name) : null);
+			lista.push({
+				uuid: e.uuid,
+				nome: e.name,
+				img: e.img,
+				nd: ndNumero(ndBruto),
+				ndRotulo: String(ndBruto ?? "—"),
+				pacote: pacote.title,
+				oficial: pacote.metadata.packageName === MODULO_AVATARES,
+				avatar,
+				deus: deus?.id ?? null
+			});
+		}
+	}
+	cacheAmeacas = lista;
+	return filtrarCatalogo(lista);
+}
+
+function filtrarCatalogo(lista) {
+	const minimo = opcao("ndMinimo");
+	const sempre = opcao("avataresSempre");
+	return lista
+		.filter((e) => e.nd >= minimo || (sempre && e.avatar))
+		.sort((a, b) => Number(b.oficial) - Number(a.oficial) || Number(b.avatar) - Number(a.avatar) || b.nd - a.nd || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+function resumoItem(item) {
+	return {
+		uuid: item.uuid,
+		nome: item.name,
+		tipo: item.type,
+		img: item.img,
+		descricao: item.system?.description?.value ?? ""
+	};
+}
+
+async function detalheAmeaca({ uuid }) {
+	const actor = await fromUuid(uuid);
+	if (!actor) throw new Error("Ficha não encontrada.");
+	const s = actor.system ?? {};
+	return {
+		uuid,
+		nome: actor.name,
+		img: actor.img,
+		nd: String(s.attributes?.nd ?? "—"),
+		pv: s.attributes?.pv?.max ?? 0,
+		defesa: s.attributes?.defesa?.value ?? 0,
+		tipo: [s.detalhes?.raca, s.tracos?.tamanho].filter(Boolean).join(" "),
+		biografia: s.detalhes?.biography?.value ?? "",
+		itens: actor.items.filter((i) => TIPOS_HABILIDADE.has(i.type)).map(resumoItem)
+	};
+}
+
+async function pasta() {
+	const existente = game.folders.find((f) => f.type === "Actor" && f.name === PASTA);
+	return existente ?? Folder.create({ name: PASTA, type: "Actor", color: "#b8860b", sorting: "a" });
+}
+
+async function escolher({ uuid, deus, nomeDeus, cor, usuarioAlvo }, usuario) {
+	const alvo = usuario.isGM && usuarioAlvo ? game.users.get(usuarioAlvo) : usuario;
+	if (!alvo) throw new Error("Jogador não encontrado.");
+	if (avatarDoUsuario(alvo)) throw new Error(game.i18n.format("RETORNO.Aviso.JaTemAvatar", { nome: alvo.name }));
+	const origem = await fromUuid(uuid);
+	if (!origem || origem.documentName !== "Actor") throw new Error("Ficha não encontrada.");
+	const base = DEUSES_POR_ID.get(deus) ?? DEUS_LIVRE;
+	const dados = game.actors.fromCompendium(origem, { keepId: false });
+	const DONO = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+	dados.ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED, [alvo.id]: DONO };
+	dados.folder = (await pasta()).id;
+	foundry.utils.setProperty(dados, `flags.${MODULO}.${FLAG}`, {
+		usuario: alvo.id,
+		deus: base.id,
+		nomeDeus: (nomeDeus || "").trim() || base.nome,
+		cor: cor || base.cor,
+		origem: uuid,
+		desde: Date.now()
+	});
+	foundry.utils.mergeObject(dados, {
+		"prototypeToken.actorLink": true,
+		"prototypeToken.disposition": CONST.TOKEN_DISPOSITIONS.FRIENDLY,
+		"prototypeToken.sight.enabled": true
+	});
+	const actor = await Actor.create(dados);
+	await alvo.update({ character: actor.id });
+	const deusFinal = deusDoAvatar(actor);
+	await ChatMessage.create({
+		speaker: { alias: deusFinal.nome },
+		content: `<div class="rd-chat-ascensao" style="--rd-deus: ${deusFinal.cor}">
+			<img src="${actor.img}" alt="">
+			<div><strong>${foundry.utils.escapeHTML(deusFinal.nome)}</strong> desce a Arton como <em>${foundry.utils.escapeHTML(actor.name)}</em>.
+			<small>${foundry.utils.escapeHTML(alvo.name)}</small></div>
+		</div>`
+	});
+	return actor.id;
+}
+
+async function liberar({ actorId }, usuario) {
+	if (!usuario.isGM) throw new Error("Apenas o mestre libera uma nova escolha.");
+	const actor = game.actors.get(actorId);
+	const dados = dadosAvatar(actor);
+	if (!dados) return false;
+	const dono = game.users.get(dados.usuario);
+	await actor.unsetFlag(MODULO, FLAG);
+	if (dono?.character?.id === actor.id) await dono.update({ character: null });
+	return true;
+}
+
+/* Todas as habilidades (poderes, ataques e magias) das ameaças dos compêndios, mais os compêndios de habilidades. */
+async function indiceHabilidades() {
+	if (cacheHabilidades) return cacheHabilidades;
+	carregandoHabilidades ??= (async () => {
+		const lista = [];
+		for (const pacote of pacotesDeAtores()) {
+			const docs = await pacote.getDocuments();
+			for (const actor of docs) {
+				if (actor.type !== "npc") continue;
+				const nd = String(actor.system?.attributes?.nd ?? "");
+				for (const item of actor.items) {
+					if (!TIPOS_HABILIDADE.has(item.type)) continue;
+					lista.push({
+						uuid: item.uuid,
+						nome: item.name,
+						tipo: item.type,
+						img: item.img,
+						fonte: actor.name,
+						nd,
+						resumo: textoPuro(item.system?.description?.value, 160),
+						busca: normalizar(`${item.name} ${actor.name}`)
+					});
+				}
+			}
+		}
+		const pacotesDeHabilidades = game.packs.filter((p) => p.documentName === "Item" && /habilidade/i.test(`${p.metadata.name} ${p.title}`));
+		for (const pacote of pacotesDeHabilidades) {
+			const docs = await pacote.getDocuments();
+			for (const item of docs) {
+				if (!TIPOS_HABILIDADE.has(item.type)) continue;
+				lista.push({
+					uuid: item.uuid,
+					nome: item.name,
+					tipo: item.type,
+					img: item.img,
+					fonte: pacote.title,
+					nd: "",
+					resumo: textoPuro(item.system?.description?.value, 160),
+					busca: normalizar(`${item.name} ${pacote.title}`)
+				});
+			}
+		}
+		lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+		cacheHabilidades = lista;
+		return lista;
+	})();
+	return carregandoHabilidades;
+}
+
+async function buscarHabilidades({ termo = "", tipo = "", limite = 80 }) {
+	const lista = await indiceHabilidades();
+	const partes = normalizar(termo).split(/\s+/).filter(Boolean);
+	const achados = lista.filter((h) => (!tipo || h.tipo === tipo) && partes.every((p) => h.busca.includes(p)));
+	return { total: achados.length, itens: achados.slice(0, limite).map(({ busca, ...h }) => h) };
+}
+
+async function detalheHabilidade({ uuid }) {
+	const item = await fromUuid(uuid);
+	if (!item) throw new Error("Habilidade não encontrada.");
+	return { ...resumoItem(item), fonte: item.parent?.name ?? item.compendium?.title ?? "" };
+}
+
+async function adicionarHabilidade({ actorId, uuid }, usuario) {
+	const actor = game.actors.get(actorId);
+	if (!actor) throw new Error("Ficha não encontrada.");
+	if (!usuario.isGM && !(opcao("forjaJogadores") && actor.testUserPermission(usuario, "OWNER"))) {
+		throw new Error(game.i18n.localize("RETORNO.Aviso.SemPermissaoForja"));
+	}
+	const origem = await fromUuid(uuid);
+	if (!origem || origem.documentName !== "Item") throw new Error("Habilidade não encontrada.");
+	const dados = origem.toObject();
+	delete dados._id;
+	foundry.utils.setProperty(dados, `flags.${MODULO}.origem`, { uuid, fonte: origem.parent?.name ?? origem.compendium?.title ?? "" });
+	const [criado] = await actor.createEmbeddedDocuments("Item", [dados]);
+	if (opcao("avisarForja")) avisarMestre(`${foundry.utils.escapeHTML(actor.name)} absorveu <strong>${foundry.utils.escapeHTML(origem.name)}</strong>${origem.parent ? ` de <em>${foundry.utils.escapeHTML(origem.parent.name)}</em>` : ""}.`, actor, usuario);
+	return criado?.id ?? null;
+}
+
+/* Recado no chat só para os mestres sobre mudanças na Forja. */
+export async function avisarMestre(html, actor, usuario = game.user) {
+	const cor = corDoAvatar(actor) ?? "#d4af37";
+	return ChatMessage.create({
+		speaker: { alias: game.i18n.localize("RETORNO.Forja") },
+		whisper: game.users.filter((u) => u.isGM).map((u) => u.id),
+		content: `<div class="rd-chat-forja" style="--rd-deus: ${cor}"><i class="fa-solid fa-fire-flame-curved"></i> <span>${html}</span> <small>${foundry.utils.escapeHTML(usuario.name)}</small></div>`
+	});
+}
+
+const ACOES = {
+	limparCaches: async () => limparCaches(),
+	catalogoAmeacas,
+	detalheAmeaca,
+	escolher,
+	liberar,
+	buscarHabilidades,
+	detalheHabilidade,
+	adicionarHabilidade
+};

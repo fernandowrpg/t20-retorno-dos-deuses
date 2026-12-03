@@ -1,0 +1,71 @@
+{
+	"RETORNO": {
+		"Escolha": "O Retorno dos Deuses",
+		"Forja": "Forja Divina",
+		"TesteEstendido": "Teste Estendido",
+		"Ascender": "Descer a Arton",
+		"Liberar": "Liberar nova escolha",
+		"RemoverHabilidade": "Remover habilidade",
+		"ConfirmarAscensao": "<strong>{jogador}</strong> descerá a Arton como <strong>{deus}</strong>, na forma de <em>{ficha}</em>. A ficha vai para a pasta Panteão e fica com {jogador}. Cada jogador tem um único avatar; para trocar depois, só o mestre libera. Confirmar?",
+		"ConfirmarLiberar": "Desligar <strong>{nome}</strong> do jogador? A ficha continua no mundo, mas deixa de ser um avatar e o jogador poderá escolher outra forma.",
+		"ConfirmarRemocao": "Remover <strong>{nome}</strong> da ficha?",
+		"Aviso": {
+			"SemMestre": "Nenhum mestre conectado: a escolha e a Forja precisam do mestre online para ler os compêndios.",
+			"MestreNaoRespondeu": "O mestre não respondeu a tempo. Tente de novo.",
+			"JaTemAvatar": "{nome} já tem um avatar. O mestre precisa liberar uma nova escolha no painel do Panteão.",
+			"NomeDoDeus": "Dê um nome ao deus.",
+			"SemPermissaoForja": "Só o dono do avatar (ou o mestre) usa a Forja Divina, e o mestre pode ter desligado a Forja para jogadores.",
+			"EscolhaPedida": "A janela de escolha foi aberta na tela de {nome}.",
+			"SomenteMestreTeste": "Apenas o mestre edita o teste estendido.",
+			"TesteSemTitulo": "Dê um título ao teste para guardá-lo."
+		},
+		"Config": {
+			"escolhaAoEntrar": {
+				"Nome": "Abrir a escolha ao entrar",
+				"Dica": "Jogadores sem avatar veem a janela de escolha assim que entram no mundo."
+			},
+			"ndMinimo": {
+				"Nome": "ND mínimo das ameaças",
+				"Dica": "Só ameaças com este ND ou mais aparecem na escolha (ND S e S+ contam como 20)."
+			},
+			"avataresSempre": {
+				"Nome": "Avatares sempre disponíveis",
+				"Dica": "Os avatares dos deuses aparecem na escolha mesmo abaixo do ND mínimo (Arsenal e Thwor são ND 18; Hyninn, Lin-Wu, Marah, Sszzaas e Thyatis, ND 19)."
+			},
+			"forjaJogadores": {
+				"Nome": "Jogadores usam a Forja Divina",
+				"Dica": "O dono do avatar adiciona e remove habilidades da própria ficha, livremente, a partir das ameaças dos compêndios."
+			},
+			"avisarForja": {
+				"Nome": "Avisar o mestre das mudanças na Forja",
+				"Dica": "Cada habilidade adicionada ou removida pela Forja gera um recado no chat só para os mestres."
+			},
+			"painelPanteao": {
+				"Nome": "Exibir o painel do Panteão",
+				"Dica": "Painel flutuante com os avatares dos jogadores: deus, vida, mana e atalhos para a ficha e a Forja."
+			},
+			"painelAmeacas": {
+				"Nome": "Exibir o painel de ameaças",
+				"Dica": "Painel flutuante com vida, mana, ND, Defesa e condições das ameaças enquanto houver um combate em andamento."
+			},
+			"painelTeste": {
+				"Nome": "Exibir o painel de teste estendido",
+				"Dica": "Painel flutuante com o teste estendido que o mestre está mostrando: CD, abordagens e o contador de sucessos e falhas."
+			},
+			"ameacasJogadores": {
+				"Nome": "Painel de ameaças para jogadores",
+				"Dica": "O que os jogadores veem no painel de ameaças.",
+				"Nenhum": "Nada (o painel não aparece)",
+				"Estado": "Só o estado de cada ameaça (ileso, ferido, estado grave…)",
+				"Valores": "Os números: PV, PM, ND e Defesa"
+			},
+			"tema": {
+				"Nome": "Tema Panteão",
+				"Dica": "Céu cósmico com filetes dourados e a cor do deus de cada um. Cada jogador vê a interface na cor do próprio deus; as fichas de avatar ficam na cor do deus delas.",
+				"Tudo": "Em toda a interface",
+				"Modulo": "Só nas janelas do módulo e nas fichas de avatar",
+				"Desligado": "Desligado"
+			}
+		}
+	}
+}

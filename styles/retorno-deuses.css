@@ -1,0 +1,710 @@
+/* Retorno dos Deuses: variáveis, painéis, escolha do avatar, Forja Divina e cartões do chat.
+   O acento de cada janela é --rd-deus (cor do deus do avatar); sem avatar, dourado. */
+
+:root {
+	--rd-deus: #d4af37;
+}
+
+.retorno-deuses,
+.rd-chat-ascensao,
+.rd-chat-forja {
+	--rd-ouro: #d4af37;
+	--rd-ouro-claro: #f3dc8c;
+	--rd-noite: #0b0d1f;
+	--rd-noite-2: #161a36;
+	--rd-roxo: #b99cf0;
+	--rd-roxo-claro: rgba(185, 156, 240, 0.14);
+	--rd-verde: #5cc28a;
+	--rd-vermelho: #e06c6c;
+	--rd-ambar: #e0a84f;
+	--rd-azul: #5aa9e6;
+	--rd-sucesso: #5cc28a;
+	--rd-falha: #e06c6c;
+	--rd-borda: rgba(212, 175, 55, 0.35);
+	--rd-texto: #f1ead6;
+	--rd-texto-suave: rgba(241, 234, 214, 0.68);
+	--rd-linha: rgba(241, 234, 214, 0.14);
+	--rd-brilho: color-mix(in srgb, var(--rd-deus) 55%, transparent);
+	--rd-fonte-titulo: "Cinzel", "Palatino Linotype", serif;
+	--rd-fonte-texto: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+}
+
+.retorno-deuses .window-content {
+	padding: 0;
+}
+
+.retorno-deuses .rd-dica {
+	margin: 0.4rem 0;
+	font-size: 0.8rem;
+	color: var(--rd-texto-suave);
+	font-style: italic;
+}
+
+.retorno-deuses .rd-erro {
+	color: var(--rd-vermelho);
+}
+
+.retorno-deuses .rd-carregando {
+	color: var(--rd-texto-suave);
+}
+
+.retorno-deuses .rd-vazio {
+	padding: 0.75rem;
+	color: var(--rd-texto-suave);
+	font-style: italic;
+	list-style: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Painéis: moldura cósmica com o acento do deus                        */
+/* ------------------------------------------------------------------ */
+.retorno-deuses.rd-painel {
+	background:
+		radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--rd-deus) 22%, transparent) 0, transparent 60%),
+		linear-gradient(180deg, rgba(22, 26, 54, 0.96), rgba(11, 13, 31, 0.96)) !important;
+	border-color: color-mix(in srgb, var(--rd-deus) 60%, var(--rd-ouro)) !important;
+	color: var(--rd-texto);
+}
+
+.rd-painel .rd-painel-topo {
+	background: linear-gradient(120deg, color-mix(in srgb, var(--rd-deus) 70%, #000) 0%, var(--rd-noite) 100%) !important;
+	border-bottom-color: var(--rd-ouro) !important;
+	font-family: var(--rd-fonte-titulo);
+	letter-spacing: 0.04em;
+}
+
+.rd-painel .rd-painel-acoes .rd-destaque {
+	color: var(--rd-ouro-claro);
+	animation: rd-pulso 1.8s ease-in-out infinite;
+}
+
+.rd-painel .rd-deus-item {
+	--rd-cor: var(--rd-deus);
+	border-left: 3px solid var(--rd-deus);
+}
+
+.rd-painel .rd-deus-item.meu {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--rd-deus) 18%, transparent), transparent 70%);
+}
+
+.rd-painel .rd-painel-foto {
+	position: relative;
+	flex: none;
+}
+
+.rd-painel .rd-deus-item .rd-painel-retrato {
+	border-color: var(--rd-deus);
+	box-shadow: 0 0 8px var(--rd-brilho);
+}
+
+.rd-painel .rd-brasao {
+	position: absolute;
+	right: -4px;
+	bottom: -4px;
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--rd-deus);
+	color: #fff;
+	font-size: 0.6rem;
+	box-shadow: 0 0 0 2px var(--rd-noite);
+}
+
+.rd-painel .rd-painel-nome {
+	font-family: var(--rd-fonte-titulo);
+	color: color-mix(in srgb, var(--rd-deus) 35%, var(--rd-ouro-claro));
+}
+
+.rd-painel .rd-painel-forja,
+.rd-painel .rd-painel-liberar {
+	margin-left: auto;
+	color: var(--rd-texto-suave);
+}
+
+.rd-painel .rd-painel-liberar {
+	margin-left: 0.4rem;
+}
+
+.rd-painel .rd-painel-forja:hover {
+	color: #ff9f43;
+	text-shadow: 0 0 6px #ff6b00;
+}
+
+.rd-painel .rd-painel-dados .online {
+	color: var(--rd-verde);
+}
+
+.rd-painel .rd-sem-avatar {
+	flex-wrap: wrap;
+	gap: 0.3rem 0.6rem;
+}
+
+.rd-painel .rd-sem-avatar .rd-jogador {
+	display: inline-flex;
+	gap: 0.25rem;
+	align-items: center;
+	opacity: 0.65;
+}
+
+.rd-painel .rd-sem-avatar .rd-jogador.online {
+	opacity: 1;
+}
+
+@keyframes rd-pulso {
+	50% {
+		text-shadow: 0 0 8px var(--rd-ouro);
+		transform: scale(1.12);
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Escolha do avatar                                                    */
+/* ------------------------------------------------------------------ */
+.rd-escolha-app .window-content {
+	background:
+		radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--rd-deus) 30%, transparent) 0, transparent 55%),
+		radial-gradient(1px 1px at 12% 30%, #fff8 50%, transparent 51%),
+		radial-gradient(1px 1px at 72% 18%, #fff7 50%, transparent 51%),
+		radial-gradient(1.5px 1.5px at 40% 75%, #fff6 50%, transparent 51%),
+		radial-gradient(1px 1px at 88% 64%, #fff8 50%, transparent 51%),
+		linear-gradient(180deg, var(--rd-noite-2), var(--rd-noite));
+	color: var(--rd-texto);
+	transition: background 0.4s;
+}
+
+.rd-escolha {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	padding: 0.75rem 1rem;
+	gap: 0.6rem;
+}
+
+.rd-escolha-cabeca {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	border-bottom: 1px solid var(--rd-borda);
+	padding-bottom: 0.5rem;
+}
+
+.rd-escolha-cabeca h2 {
+	margin: 0;
+	border: none;
+	font-family: "Cinzel Decorative", var(--rd-fonte-titulo);
+	font-size: 1.7rem;
+	color: var(--rd-ouro-claro);
+	text-shadow: 0 0 14px var(--rd-brilho);
+}
+
+.rd-escolha-cabeca p {
+	margin: 0.15rem 0 0;
+	font-family: var(--rd-fonte-texto);
+	font-size: 1.05rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-escolha-alvo {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.rd-escolha-corpo {
+	display: grid;
+	grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.2fr);
+	gap: 1rem;
+	flex: 1;
+	min-height: 0;
+}
+
+.rd-escolha-coluna,
+.rd-escolha-detalhe {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.rd-escolha-detalhe {
+	overflow-y: auto;
+	padding-right: 0.25rem;
+}
+
+.rd-escolha-filtros,
+.rd-forja-filtros {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+	margin-bottom: 0.5rem;
+}
+
+.rd-escolha-filtros input,
+.rd-forja-filtros input {
+	flex: 1;
+}
+
+.retorno-deuses button.ativo,
+.retorno-deuses nav a.ativo {
+	border-color: var(--rd-deus);
+	box-shadow: 0 0 6px var(--rd-brilho);
+	color: var(--rd-ouro-claro);
+}
+
+.rd-escolha-lista {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rd-carta {
+	--rd-carta: var(--rd-ouro);
+	display: grid;
+	grid-template-columns: 44px 1fr auto;
+	gap: 0.6rem;
+	align-items: center;
+	margin-bottom: 0.3rem;
+	padding: 0.3rem 0.5rem;
+	border: 1px solid var(--rd-linha);
+	border-left: 3px solid transparent;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.03);
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.rd-carta.avatar {
+	border-left-color: var(--rd-carta);
+}
+
+.rd-carta:hover {
+	background: rgba(255, 255, 255, 0.07);
+}
+
+.rd-carta.selecionado {
+	border-color: var(--rd-deus);
+	box-shadow: 0 0 10px var(--rd-brilho), inset 0 0 12px color-mix(in srgb, var(--rd-deus) 25%, transparent);
+}
+
+.rd-carta img {
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+	border: 1px solid var(--rd-borda);
+	border-radius: 50%;
+}
+
+.rd-carta strong {
+	display: block;
+	font-family: var(--rd-fonte-titulo);
+	font-size: 0.9rem;
+}
+
+.rd-carta small {
+	color: var(--rd-texto-suave);
+}
+
+.rd-nd {
+	padding: 0.1rem 0.45rem;
+	border: 1px solid var(--rd-borda);
+	border-radius: 999px;
+	font-family: var(--rd-fonte-titulo);
+	font-size: 0.75rem;
+	color: var(--rd-ouro-claro);
+	white-space: nowrap;
+}
+
+.rd-detalhe-cabeca {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.rd-detalhe-cabeca img {
+	width: 72px;
+	height: 72px;
+	object-fit: cover;
+	border: 2px solid var(--rd-deus);
+	border-radius: 50%;
+	box-shadow: 0 0 16px var(--rd-brilho);
+}
+
+.rd-detalhe-cabeca h3 {
+	margin: 0;
+	border: none;
+	font-family: var(--rd-fonte-titulo);
+	font-size: 1.35rem;
+	color: var(--rd-ouro-claro);
+}
+
+.rd-detalhe-cabeca p {
+	margin: 0;
+	color: var(--rd-texto-suave);
+}
+
+.rd-detalhe-itens {
+	margin: 0.6rem 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rd-detalhe-itens summary {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+	padding: 0.2rem 0;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.rd-detalhe-itens summary img,
+.rd-forja img {
+	width: 24px;
+	height: 24px;
+	border: none;
+	border-radius: 4px;
+}
+
+.retorno-deuses .rd-descricao {
+	margin: 0.2rem 0 0.5rem 1.8rem;
+	padding: 0.4rem 0.6rem;
+	border-left: 2px solid var(--rd-deus);
+	background: rgba(0, 0, 0, 0.25);
+	font-family: var(--rd-fonte-texto);
+	font-size: 1rem;
+	line-height: 1.35;
+}
+
+.retorno-deuses .rd-descricao p {
+	margin: 0.2rem 0;
+}
+
+.rd-escolha-deus {
+	margin: 0.4rem 0;
+	border: 1px solid var(--rd-borda);
+	border-radius: 8px;
+}
+
+.rd-escolha-deus legend {
+	padding: 0 0.4rem;
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+}
+
+.rd-deuses {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+	gap: 0.3rem;
+}
+
+.rd-deus {
+	--rd-carta: var(--rd-ouro);
+	display: flex;
+	gap: 0.35rem;
+	align-items: center;
+	padding: 0.25rem 0.4rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 6px;
+	font-size: 0.78rem;
+	color: var(--rd-texto);
+}
+
+.rd-deus i {
+	color: var(--rd-carta);
+}
+
+.rd-deus:hover {
+	border-color: var(--rd-carta);
+	text-shadow: none;
+}
+
+.rd-deus.selecionado {
+	border-color: var(--rd-carta);
+	background: color-mix(in srgb, var(--rd-carta) 30%, transparent);
+	box-shadow: 0 0 8px color-mix(in srgb, var(--rd-carta) 60%, transparent);
+}
+
+.rd-deus-livre {
+	display: flex;
+	gap: 0.6rem;
+	margin-top: 0.5rem;
+}
+
+.rd-deus-livre label {
+	display: flex;
+	gap: 0.3rem;
+	align-items: center;
+}
+
+.retorno-deuses .rd-ascender {
+	margin-top: 0.4rem;
+	padding: 0.55rem;
+	border: 1px solid var(--rd-ouro);
+	background: linear-gradient(180deg, color-mix(in srgb, var(--rd-deus) 75%, #000), color-mix(in srgb, var(--rd-deus) 35%, #000));
+	font-family: var(--rd-fonte-titulo);
+	font-size: 1.1rem;
+	letter-spacing: 0.08em;
+	color: #fff;
+	text-shadow: 0 0 6px #000;
+}
+
+.retorno-deuses .rd-ascender:not(:disabled):hover {
+	box-shadow: 0 0 18px var(--rd-brilho);
+}
+
+.retorno-deuses .rd-ascender:disabled {
+	opacity: 0.45;
+}
+
+.rd-escolha-atual {
+	display: flex;
+	gap: 1.2rem;
+	align-items: center;
+	margin: auto;
+	max-width: 640px;
+	padding: 1.2rem;
+	border: 1px solid var(--rd-deus);
+	border-radius: 12px;
+	box-shadow: 0 0 30px var(--rd-brilho);
+}
+
+.rd-escolha-atual img {
+	width: 140px;
+	height: 140px;
+	object-fit: cover;
+	border: 2px solid var(--rd-deus);
+	border-radius: 50%;
+}
+
+.rd-escolha-atual h3 {
+	margin: 0 0 0.4rem;
+	border: none;
+	font-family: "Cinzel Decorative", var(--rd-fonte-titulo);
+	font-size: 1.6rem;
+	color: var(--rd-ouro-claro);
+}
+
+.rd-escolha-atual i {
+	color: var(--rd-deus);
+}
+
+.retorno-deuses .rd-botoes {
+	display: flex;
+	gap: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Forja Divina                                                         */
+/* ------------------------------------------------------------------ */
+.rd-forja-app .window-content {
+	background:
+		radial-gradient(ellipse at 0% 100%, rgba(255, 120, 0, 0.18) 0, transparent 45%),
+		radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--rd-deus) 25%, transparent) 0, transparent 50%),
+		linear-gradient(180deg, var(--rd-noite-2), var(--rd-noite));
+	color: var(--rd-texto);
+}
+
+.rd-forja {
+	display: grid;
+	grid-template-columns: minmax(280px, 0.8fr) 1.2fr;
+	gap: 1rem;
+	height: 100%;
+	min-height: 0;
+	padding: 0.75rem 1rem;
+}
+
+.rd-forja-essencia,
+.rd-forja-busca {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.rd-forja-essencia {
+	padding: 0.5rem;
+	border: 1px dashed var(--rd-borda);
+	border-radius: 8px;
+}
+
+.rd-forja-cabeca {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+}
+
+.rd-forja .rd-forja-cabeca img {
+	width: 56px;
+	height: 56px;
+	object-fit: cover;
+	border: 2px solid var(--rd-deus);
+	border-radius: 50%;
+	box-shadow: 0 0 12px var(--rd-brilho);
+	cursor: pointer;
+}
+
+.rd-forja-cabeca h3 {
+	margin: 0;
+	border: none;
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+}
+
+.rd-forja-cabeca h3 i {
+	color: var(--rd-deus);
+}
+
+.rd-forja-cabeca small {
+	color: var(--rd-texto-suave);
+}
+
+.rd-forja-essencia h4 {
+	margin: 0.6rem 0 0.3rem;
+	border-bottom: 1px solid var(--rd-borda);
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro);
+}
+
+.rd-forja-essencia ul,
+.rd-forja-resultados {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rd-forja-essencia li {
+	display: grid;
+	grid-template-columns: 24px 1fr auto;
+	gap: 0.45rem;
+	align-items: center;
+	padding: 0.25rem 0.2rem;
+	border-bottom: 1px solid var(--rd-linha);
+}
+
+.rd-forja-essencia li small,
+.rd-forja-resultados small {
+	display: block;
+	color: var(--rd-texto-suave);
+}
+
+.rd-forja .rd-remover {
+	color: var(--rd-texto-suave);
+}
+
+.rd-forja .rd-remover:hover {
+	color: var(--rd-vermelho);
+}
+
+.rd-forja-filtros nav {
+	display: flex;
+	gap: 0.2rem;
+}
+
+.rd-forja-filtros nav a {
+	padding: 0.15rem 0.45rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 999px;
+	font-size: 0.8rem;
+}
+
+.rd-forja-resultados li {
+	border-bottom: 1px solid var(--rd-linha);
+}
+
+.rd-forja-resultados li.ja-tem {
+	background: color-mix(in srgb, var(--rd-deus) 10%, transparent);
+}
+
+.rd-forja-linha {
+	display: grid;
+	grid-template-columns: 24px 1fr auto;
+	gap: 0.5rem;
+	align-items: start;
+	padding: 0.35rem 0.2rem;
+	cursor: pointer;
+}
+
+.rd-forja-linha p {
+	margin: 0.1rem 0 0;
+	font-size: 0.78rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-forja-linha button {
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	line-height: 1;
+}
+
+.rd-forja-resultados li.ja-tem button {
+	color: var(--rd-verde);
+}
+
+.rd-forja-rodape {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 0.4rem;
+	color: var(--rd-texto-suave);
+	font-size: 0.8rem;
+}
+
+.rd-forja-rodape button {
+	width: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Chat                                                                 */
+/* ------------------------------------------------------------------ */
+.rd-chat-ascensao {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	padding: 0.5rem;
+	border: 1px solid var(--rd-deus);
+	border-radius: 8px;
+	background: radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--rd-deus) 35%, transparent), transparent 70%), #0b0d1f;
+	color: #f1ead6;
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-size: 1.05rem;
+}
+
+.rd-chat-ascensao img {
+	width: 52px;
+	height: 52px;
+	object-fit: cover;
+	border: 2px solid var(--rd-deus);
+	border-radius: 50%;
+	box-shadow: 0 0 12px var(--rd-deus);
+}
+
+.rd-chat-ascensao strong {
+	font-family: "Cinzel", serif;
+	color: #f3dc8c;
+}
+
+.rd-chat-ascensao small,
+.rd-chat-forja small {
+	display: block;
+	opacity: 0.7;
+	font-size: 0.75rem;
+}
+
+.rd-chat-forja {
+	padding: 0.3rem 0.5rem;
+	border-left: 3px solid var(--rd-deus);
+}
+
+.rd-chat-forja i {
+	color: #ff9f43;
+}

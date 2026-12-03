@@ -1,0 +1,101 @@
+<div class="rd-escolha">
+	<header class="rd-escolha-cabeca">
+		<div>
+			<h2>O Retorno dos Deuses</h2>
+			<p>{{#if gm}}Escolha a forma em que um deus desce a Arton.{{else}}Escolha a forma em que você desce a Arton. Cada jogador tem um único avatar.{{/if}}</p>
+		</div>
+		{{#if gm}}
+		<label class="rd-escolha-alvo">Jogador
+			<select name="usuarioAlvo">
+				<option value="">—</option>
+				{{#each jogadores}}<option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}{{#if avatar}} (já é {{avatar}}){{/if}}</option>{{/each}}
+			</select>
+		</label>
+		{{/if}}
+	</header>
+
+	{{#if atual}}
+	<section class="rd-escolha-atual" style="--rd-deus: {{atual.deus.cor}}">
+		<img src="{{atual.img}}" alt="">
+		<div>
+			<h3><i class="{{atual.deus.icone}}"></i> {{atual.deus.nome}}</h3>
+			<p>{{#if usuario}}{{usuario.nome}} já desceu a Arton como <strong>{{atual.nome}}</strong>.{{/if}} Para mudar de forma, o mestre precisa liberar uma nova escolha no painel do Panteão.</p>
+			<div class="rd-botoes">
+				<button type="button" data-action="abrirFicha"><i class="fa-solid fa-id-card"></i> Abrir a ficha</button>
+				<button type="button" data-action="abrirForja"><i class="fa-solid fa-fire-flame-curved"></i> Forja Divina</button>
+			</div>
+		</div>
+	</section>
+	{{else if usuario}}
+	<div class="rd-escolha-corpo">
+		<section class="rd-escolha-coluna">
+			<div class="rd-escolha-filtros">
+				<input type="search" name="termo" value="{{termo}}" placeholder="Buscar ameaça ou compêndio…" autocomplete="off">
+				<button type="button" class="{{#if soAvatares}}ativo{{/if}}" data-action="alternarSoAvatares" data-tooltip="Mostrar só os avatares dos deuses"><i class="fa-solid fa-sun"></i> Avatares</button>
+				{{#if gm}}<button type="button" data-action="recarregar" data-tooltip="Reler os compêndios"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+			</div>
+			{{#if erro}}<p class="rd-erro"><i class="fa-solid fa-triangle-exclamation"></i> {{erro}}</p>{{/if}}
+			{{#if carregando}}<p class="rd-carregando"><i class="fa-solid fa-spinner fa-spin"></i> Lendo os compêndios…</p>{{/if}}
+			<ul class="rd-escolha-lista">
+				{{#each lista}}
+				<li class="rd-carta {{#if selecionado}}selecionado{{/if}} {{#if avatar}}avatar{{/if}}" data-uuid="{{uuid}}" data-action="selecionar" {{#if cor}}style="--rd-carta: {{cor}}"{{/if}}>
+					<img src="{{img}}" alt="" loading="lazy">
+					<div>
+						<strong>{{nome}}</strong>
+						<small>{{pacote}}</small>
+					</div>
+					<span class="rd-nd" data-tooltip="Nível de desafio">ND {{ndRotulo}}</span>
+				</li>
+				{{else}}
+				{{#unless carregando}}<li class="rd-vazio">Nada encontrado.</li>{{/unless}}
+				{{/each}}
+			</ul>
+			<p class="rd-dica">{{lista.length}} de {{total}} ameaças.</p>
+		</section>
+
+		<section class="rd-escolha-detalhe">
+			{{#if detalhe}}
+			{{#if detalhe.carregando}}<p class="rd-carregando"><i class="fa-solid fa-spinner fa-spin"></i> {{detalhe.nome}}…</p>
+			{{else if detalhe.erro}}<p class="rd-erro">{{detalhe.erro}}</p>
+			{{else}}
+			<header class="rd-detalhe-cabeca">
+				<img src="{{detalhe.img}}" alt="">
+				<div>
+					<h3>{{detalhe.nome}}</h3>
+					<p><span>ND {{detalhe.nd}}</span> · <span>PV {{detalhe.pv}}</span> · <span>Defesa {{detalhe.defesa}}</span></p>
+				</div>
+			</header>
+			<ul class="rd-detalhe-itens">
+				{{#each detalhe.itens}}
+				<li><details><summary><img src="{{img}}" alt=""> {{nome}}</summary><div class="rd-descricao">{{{descricao}}}</div></details></li>
+				{{/each}}
+			</ul>
+			{{/if}}
+			{{else}}
+			<p class="rd-dica rd-escolha-instrucao"><i class="fa-solid fa-arrow-left"></i> Escolha uma ameaça na lista para ver as habilidades dela.</p>
+			{{/if}}
+
+			<fieldset class="rd-escolha-deus">
+				<legend>Qual deus esta forma encarna?</legend>
+				<div class="rd-deuses">
+					{{#each deuses}}
+					<a class="rd-deus {{#if selecionado}}selecionado{{/if}}" data-action="deus" data-deus="{{id}}" style="--rd-carta: {{cor}}" data-tooltip="{{nome}}, {{titulo}}"><i class="{{icone}}"></i><span>{{nome}}</span></a>
+					{{/each}}
+				</div>
+				{{#if livre}}
+				<div class="rd-deus-livre">
+					<label>Nome do deus <input type="text" name="nomeDeus" value="{{nomeDeus}}" placeholder="Ex.: Ayllana, Hippion…"></label>
+					<label>Cor <input type="color" name="cor" value="{{cor}}"></label>
+				</div>
+				{{/if}}
+			</fieldset>
+
+			<button type="button" class="rd-ascender" data-action="ascender" {{#unless podeAscender}}disabled{{/unless}}>
+				{{#if enviando}}<i class="fa-solid fa-spinner fa-spin"></i>{{else}}<i class="fa-solid fa-sun"></i>{{/if}} Descer a Arton
+			</button>
+		</section>
+	</div>
+	{{else}}
+	<p class="rd-dica">Escolha um jogador acima.</p>
+	{{/if}}
+</div>
