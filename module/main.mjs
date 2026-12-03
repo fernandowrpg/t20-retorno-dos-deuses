@@ -1,5 +1,5 @@
 import { MODULO, aoMudarConfiguracao, opcao, registrarConfiguracoes } from "./config.mjs";
-import { avatarDoUsuario, avataresDoMundo, chamar, dadosAvatar, deusDoAvatar, ehAvatar, registrarSocket } from "./avatar.mjs";
+import { aquecerCaches, avatarDoUsuario, avataresDoMundo, chamar, dadosAvatar, deusDoAvatar, ehAvatar, registrarSocket } from "./avatar.mjs";
 import { aplicarTema, atualizarCorDoUsuario, registrarTema } from "./tema.mjs";
 import { EscolhaAvatarApp } from "./apps/escolha.mjs";
 import { ForjaDivinaApp } from "./apps/forja.mjs";
@@ -74,6 +74,7 @@ Hooks.once("ready", () => {
 	PainelAmeacasApp.sincronizar();
 	PainelTesteApp.sincronizar();
 	if (opcao("escolhaAoEntrar")) setTimeout(oferecerEscolha, 800);
+	setTimeout(aquecerCaches, 4000);
 });
 
 /* O mestre pediu, pelo painel do Panteão, para este jogador escolher. */

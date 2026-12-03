@@ -104,6 +104,14 @@ let cacheAmeacas = null;
 let cacheHabilidades = null;
 let carregandoHabilidades = null;
 
+/* No mestre, monta o catálogo e o índice de habilidades em segundo plano, para a primeira busca da Forja não demorar. */
+export function aquecerCaches() {
+	if (!game.users.activeGM?.isSelf) return;
+	catalogoAmeacas()
+		.then(() => indiceHabilidades())
+		.catch((erro) => console.warn(`${MODULO} | Falha ao preparar o índice de habilidades`, erro));
+}
+
 export function limparCaches() {
 	cacheAmeacas = null;
 	cacheHabilidades = null;

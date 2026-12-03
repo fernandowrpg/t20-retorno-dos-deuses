@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Corrige os painéis flutuantes (Panteão, ameaças e teste estendido), que apareciam presos no canto da tela, por cima da barra lateral.
+- O índice de habilidades da Forja é montado em segundo plano quando o mestre entra: a primeira busca não demora mais cerca de 30 segundos.
+
 ## 0.1.1
 
 - O manifesto deixa de listar módulos relacionados (Avatares de Arton e Escalar Ameaças): o Foundry não tenta mais instalá-los junto. Eles continuam funcionando se estiverem instalados.
