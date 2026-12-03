@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- O manifesto deixa de listar módulos relacionados (Avatares de Arton e Escalar Ameaças): o Foundry não tenta mais instalá-los junto. Eles continuam funcionando se estiverem instalados.
+
 ## 0.1.0
 
 - Escolha do avatar ao entrar: cada jogador escolhe uma ameaça de ND 20 ou mais dos compêndios (os avatares dos deuses em destaque) e o deus que ela encarna. Um avatar por jogador; o mestre libera uma nova escolha.
