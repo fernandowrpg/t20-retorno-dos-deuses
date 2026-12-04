@@ -708,3 +708,146 @@
 .rd-chat-forja i {
 	color: #ff9f43;
 }
+
+/* Resumo do Panteão na janela de escolha (mestre, sem jogador selecionado) */
+.rd-resumo {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-height: 0;
+	flex: 1;
+}
+
+.rd-resumo-titulo {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin: 0;
+	border: none;
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-ouro-claro);
+}
+
+.rd-resumo-titulo small {
+	font-family: var(--rd-fonte-texto);
+	font-size: 0.95rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-resumo-lista {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-y: auto;
+}
+
+.rd-resumo-carta {
+	display: grid;
+	grid-template-columns: 72px 1fr auto;
+	gap: 0.6rem;
+	align-items: center;
+	padding: 0.5rem;
+	border: 1px solid color-mix(in srgb, var(--rd-carta) 55%, transparent);
+	border-left: 4px solid var(--rd-carta);
+	border-radius: 6px;
+	background: linear-gradient(100deg, color-mix(in srgb, var(--rd-carta) 26%, transparent), rgba(11, 13, 31, 0.6) 75%);
+	box-shadow: 0 0 10px color-mix(in srgb, var(--rd-carta) 25%, transparent);
+}
+
+.rd-resumo-carta img {
+	width: 72px;
+	height: 72px;
+	object-fit: contain;
+	border: none;
+	filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rd-carta) 70%, transparent));
+}
+
+.rd-resumo-info {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+}
+
+.rd-resumo-info strong {
+	font-family: var(--rd-fonte-titulo);
+	color: var(--rd-texto);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.rd-resumo-deus {
+	font-family: var(--rd-fonte-titulo);
+	font-size: 0.8rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--rd-carta) 55%, #fff);
+}
+
+.rd-resumo-jogador,
+.rd-resumo-forja {
+	font-size: 0.8rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-resumo .fa-circle {
+	font-size: 0.5rem;
+	vertical-align: middle;
+	color: rgba(241, 234, 214, 0.3);
+}
+
+.rd-resumo .fa-circle.online {
+	color: var(--rd-verde);
+}
+
+.rd-resumo-numeros {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin: 0.15rem 0;
+}
+
+.rd-resumo-numeros span {
+	padding: 0 0.35rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 3px;
+	font-size: 0.75rem;
+	color: var(--rd-texto);
+	background: rgba(0, 0, 0, 0.25);
+}
+
+.rd-resumo-acoes {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.rd-resumo-acoes a {
+	color: var(--rd-texto-suave);
+}
+
+.rd-resumo-acoes a:hover {
+	color: var(--rd-ouro-claro);
+	text-shadow: 0 0 6px var(--rd-carta);
+}
+
+.rd-resumo-faltam {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--rd-linha);
+	color: var(--rd-texto-suave);
+}
+
+.rd-resumo-faltam button {
+	flex: 0 0 auto;
+	width: auto;
+	padding: 0.15rem 0.6rem;
+	line-height: 1.4;
+}

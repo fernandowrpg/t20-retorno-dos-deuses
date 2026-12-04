@@ -95,6 +95,42 @@
 			</button>
 		</section>
 	</div>
+	{{else if resumo}}
+	<section class="rd-resumo">
+		<h3 class="rd-resumo-titulo"><i class="fa-solid fa-sun"></i> O Panteão em Endor <small>{{resumo.deuses.length}} {{#if (eq resumo.deuses.length 1)}}deus desceu{{else}}deuses desceram{{/if}}</small></h3>
+		<ul class="rd-resumo-lista">
+			{{#each resumo.deuses}}
+			<li class="rd-resumo-carta" data-actor="{{id}}" style="--rd-carta: {{deus.cor}}">
+				<img src="{{img}}" alt="">
+				<div class="rd-resumo-info">
+					<span class="rd-resumo-deus"><i class="{{deus.icone}}"></i> {{deus.nome}}</span>
+					<strong>{{nome}}</strong>
+					<span class="rd-resumo-jogador"><i class="fa-solid fa-circle {{#if online}}online{{/if}}"></i> {{jogador}}{{#if desde}} · desde {{desde}}{{/if}}</span>
+					<span class="rd-resumo-numeros">
+						<span data-tooltip="Nível de desafio">ND {{nd}}</span>
+						<span data-tooltip="Pontos de vida">PV {{pv}}</span>
+						{{#if pm}}<span data-tooltip="Pontos de mana">PM {{pm}}</span>{{/if}}
+						<span data-tooltip="Defesa">Def {{defesa}}</span>
+					</span>
+					<span class="rd-resumo-forja" data-tooltip="Itens na ficha; os da Forja vieram de outras ameaças"><i class="fa-solid fa-fire-flame-curved"></i> {{habilidades}} habilidades{{#if forjadas}}, {{forjadas}} da Forja{{/if}}</span>
+				</div>
+				<div class="rd-resumo-acoes">
+					<a data-action="fichaDoResumo" data-tooltip="Abrir a ficha"><i class="fa-solid fa-id-card"></i></a>
+					<a data-action="forjaDoResumo" data-tooltip="Forja Divina"><i class="fa-solid fa-fire-flame-curved"></i></a>
+					{{#if usuarioId}}<a data-action="verJogador" data-usuario="{{usuarioId}}" data-tooltip="Ver o jogador"><i class="fa-solid fa-user"></i></a>{{/if}}
+				</div>
+			</li>
+			{{else}}
+			<li class="rd-vazio">Nenhum deus desceu a Endor ainda.</li>
+			{{/each}}
+		</ul>
+		{{#if resumo.semAvatar.length}}
+		<div class="rd-resumo-faltam">
+			<span>Ainda sem avatar:</span>
+			{{#each resumo.semAvatar}}<button type="button" data-action="verJogador" data-usuario="{{id}}" data-tooltip="Escolher por {{nome}}"><i class="fa-solid fa-circle {{#if online}}online{{/if}}"></i> {{nome}}</button>{{/each}}
+		</div>
+		{{/if}}
+	</section>
 	{{else}}
 	<p class="rd-dica">Escolha um jogador acima.</p>
 	{{/if}}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Janela O Retorno dos Deuses, para o mestre: sem jogador selecionado, mostra o resumo do Panteão. Cada avatar aparece com o deus (na cor dele), o jogador (e se está conectado), ND, PV, PM, Defesa e quantas habilidades vieram da Forja, com atalhos para a ficha, a Forja e o jogador. Embaixo ficam os jogadores ainda sem avatar, que abrem a escolha com um clique.
+- A janela agora abre no resumo para o mestre; o painel do Panteão continua abrindo direto no jogador escolhido.
+
 ## 0.1.4
 
 - O painel do Panteão se atualiza quando um jogador é criado ou apagado.

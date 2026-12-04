@@ -1,7 +1,7 @@
-import { MODULO } from "../config.mjs";
+import { MODULO, MODULO_AVATARES } from "../config.mjs";
 import { DEUSES, DEUSES_POR_ID, DEUS_LIVRE } from "../data/deuses.mjs";
-import { avatarDoUsuario, chamar, deusDoAvatar } from "../avatar.mjs";
-import { normalizar } from "../logica.mjs";
+import { avatarDoUsuario, avataresDoMundo, chamar, dadosAvatar, deusDoAvatar } from "../avatar.mjs";
+import { normalizar, recurso } from "../logica.mjs";
 import { ForjaDivinaApp } from "./forja.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -33,6 +33,9 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 			ascender: EscolhaAvatarApp.#ascender,
 			abrirFicha: EscolhaAvatarApp.#abrirFicha,
 			abrirForja: EscolhaAvatarApp.#abrirForja,
+			verJogador: EscolhaAvatarApp.#verJogador,
+			fichaDoResumo: EscolhaAvatarApp.#fichaDoResumo,
+			forjaDoResumo: EscolhaAvatarApp.#forjaDoResumo,
 			recarregar: EscolhaAvatarApp.#recarregar,
 			alternarSoAvatares: EscolhaAvatarApp.#alternarSoAvatares
 		}
@@ -44,7 +47,8 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 
 	constructor(opcoes = {}) {
 		super(opcoes);
-		this.usuarioAlvo = opcoes.usuarioAlvo ?? (game.user.isGM ? (game.users.find((u) => !u.isGM && !avatarDoUsuario(u))?.id ?? null) : null);
+		// O mestre abre no resumo do Panteão; escolhe o jogador no seletor ou nos atalhos do resumo.
+		this.usuarioAlvo = opcoes.usuarioAlvo ?? null;
 		this.catalogo = null;
 		this.erro = null;
 		this.termo = "";
@@ -76,6 +80,39 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 		}
 	}
 
+	/* Sem jogador selecionado, o mestre vê o Panteão inteiro: quem já desceu, em que forma, e quem falta. */
+	#resumo() {
+		const deuses = avataresDoMundo()
+			.map((actor) => {
+				const dados = dadosAvatar(actor);
+				const deus = deusDoAvatar(actor);
+				const dono = game.users.get(dados.usuario);
+				const atributos = actor.system?.attributes ?? {};
+				const pv = recurso(atributos.pv);
+				const pm = recurso(atributos.pm);
+				const forjadas = actor.items.filter((i) => i.getFlag(MODULO, "origem")).length;
+				return {
+					id: actor.id,
+					nome: actor.name,
+					img: actor.img,
+					deus,
+					jogador: dono?.name ?? "—",
+					usuarioId: dono?.id ?? "",
+					online: !!dono?.active,
+					nd: foundry.utils.getProperty(actor.flags, `${MODULO_AVATARES}.nd`) ?? atributos.nd ?? "—",
+					pv: pv ? `${pv.valor}/${pv.max}` : "—",
+					pm: pm?.max > 0 ? `${pm.valor}/${pm.max}` : null,
+					defesa: atributos.defesa?.value ?? "—",
+					habilidades: actor.items.size,
+					forjadas,
+					desde: dados.desde ? new Date(dados.desde).toLocaleDateString("pt-BR") : null
+				};
+			})
+			.sort((a, b) => a.deus.nome.localeCompare(b.deus.nome, "pt-BR"));
+		const semAvatar = game.users.filter((u) => !u.isGM && !avatarDoUsuario(u)).map((u) => ({ id: u.id, nome: u.name, online: u.active }));
+		return { deuses, semAvatar };
+	}
+
 	async _prepareContext() {
 		const usuario = this.usuario;
 		const atual = usuario ? avatarDoUsuario(usuario) : null;
@@ -105,6 +142,7 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 			livre: this.deusEscolhido === DEUS_LIVRE.id,
 			nomeDeus: this.nomeDeus,
 			cor: this.cor ?? deus?.cor ?? DEUS_LIVRE.cor,
+			resumo: game.user.isGM && !usuario ? this.#resumo() : null,
 			podeAscender: !!(usuario && !atual && this.selecionado && this.deusEscolhido && !this.enviando),
 			enviando: this.enviando
 		};
@@ -194,6 +232,20 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 		}
 		this.enviando = false;
 		this.render();
+	}
+
+	static #verJogador(event, alvo) {
+		this.usuarioAlvo = alvo.dataset.usuario || null;
+		this.render();
+	}
+
+	static #fichaDoResumo(event, alvo) {
+		game.actors.get(alvo.closest("[data-actor]")?.dataset.actor)?.sheet.render(true);
+	}
+
+	static #forjaDoResumo(event, alvo) {
+		const actor = game.actors.get(alvo.closest("[data-actor]")?.dataset.actor);
+		if (actor) ForjaDivinaApp.abrir(actor);
 	}
 
 	static #abrirFicha() {
