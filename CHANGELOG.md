@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- O painel do Panteão se atualiza quando um jogador é criado ou apagado.
+
 ## 0.1.3
 
 - O cenário é Endor: os deuses descem a Endor (escolha, painel do Panteão, cartão do chat e teste estendido de exemplo).

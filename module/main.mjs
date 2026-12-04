@@ -90,6 +90,8 @@ Hooks.on("updateUser", (usuario, mudancas) => {
 	if ("character" in mudancas || "active" in mudancas) atualizarPanteao();
 });
 Hooks.on("userConnected", () => atualizarPanteao());
+Hooks.on("createUser", () => atualizarPanteao());
+Hooks.on("deleteUser", () => atualizarPanteao());
 
 for (const gancho of ["createItem", "updateItem", "deleteItem"]) {
 	Hooks.on(gancho, (item) => {
