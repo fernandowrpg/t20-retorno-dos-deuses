@@ -243,28 +243,48 @@ async function liberar({ actorId }, usuario) {
 	return true;
 }
 
-/* Todas as habilidades (poderes, ataques e magias) das ameaças dos compêndios, mais os compêndios de habilidades. */
+const TIPOS_CRIATURA = { ani: "Animal", con: "Construto", esp: "Espírito", hum: "Humanoide", mon: "Monstro", mor: "Morto-vivo" };
+const EXECUCOES = {
+	"": "Sem ação (passiva)", padrao: "Padrão", standard: "Padrão", action: "Padrão", move: "Movimento", movimento: "Movimento",
+	full: "Completa", completa: "Completa", free: "Livre", livre: "Livre", reaction: "Reação", reacao: "Reação"
+};
+const rotuloExecucao = (e) => EXECUCOES[e] ?? e;
+
+/* Todas as habilidades (poderes, ataques e magias) das ameaças dos compêndios, mais os compêndios de habilidades.
+   Cada entrada guarda o que os filtros da Forja usam; a descrição vai normalizada para a busca no texto. */
 async function indiceHabilidades() {
 	if (cacheHabilidades) return cacheHabilidades;
 	carregandoHabilidades ??= (async () => {
 		const lista = [];
+		const entrada = (item, { fonte, pacote, nd = "", criatura = "" }) => {
+			const descricao = textoPuro(item.system?.description?.value, 1200);
+			return {
+				uuid: item.uuid,
+				nome: item.name,
+				tipo: item.type,
+				img: item.img,
+				fonte,
+				pacote,
+				nd,
+				ndNum: nd === "" ? null : ndNumero(nd),
+				criatura,
+				execucao: rotuloExecucao(item.system?.ativacao?.execucao ?? ""),
+				resumo: descricao.slice(0, 160),
+				busca: normalizar(`${item.name} ${fonte}`),
+				buscaTexto: normalizar(descricao),
+				// Habilidades iguais em várias criaturas (o mesmo Sopro de cada dragão) viram uma entrada só, se o filtro pedir.
+				chave: `${item.type}|${normalizar(item.name)}|${normalizar(descricao.slice(0, 200))}`
+			};
+		};
 		for (const pacote of pacotesDeAtores()) {
 			const docs = await pacote.getDocuments();
 			for (const actor of docs) {
 				if (actor.type !== "npc") continue;
 				const nd = String(actor.system?.attributes?.nd ?? "");
+				const tipoCriatura = actor.system?.detalhes?.tipo ?? "";
+				const criatura = TIPOS_CRIATURA[tipoCriatura] ?? (tipoCriatura ? String(tipoCriatura) : "");
 				for (const item of actor.items) {
-					if (!TIPOS_HABILIDADE.has(item.type)) continue;
-					lista.push({
-						uuid: item.uuid,
-						nome: item.name,
-						tipo: item.type,
-						img: item.img,
-						fonte: actor.name,
-						nd,
-						resumo: textoPuro(item.system?.description?.value, 160),
-						busca: normalizar(`${item.name} ${actor.name}`)
-					});
+					if (TIPOS_HABILIDADE.has(item.type)) lista.push(entrada(item, { fonte: actor.name, pacote: pacote.title, nd, criatura }));
 				}
 			}
 		}
@@ -272,31 +292,66 @@ async function indiceHabilidades() {
 		for (const pacote of pacotesDeHabilidades) {
 			const docs = await pacote.getDocuments();
 			for (const item of docs) {
-				if (!TIPOS_HABILIDADE.has(item.type)) continue;
-				lista.push({
-					uuid: item.uuid,
-					nome: item.name,
-					tipo: item.type,
-					img: item.img,
-					fonte: pacote.title,
-					nd: "",
-					resumo: textoPuro(item.system?.description?.value, 160),
-					busca: normalizar(`${item.name} ${pacote.title}`)
-				});
+				if (TIPOS_HABILIDADE.has(item.type)) lista.push(entrada(item, { fonte: pacote.title, pacote: pacote.title }));
 			}
 		}
 		lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-		cacheHabilidades = lista;
-		return lista;
+		const contar = (campo) => [...lista.reduce((m, h) => (h[campo] ? m.set(h[campo], (m.get(h[campo]) ?? 0) + 1) : m), new Map())]
+			.sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
+			.map(([valor, n]) => ({ valor, n }));
+		cacheHabilidades = {
+			lista,
+			opcoes: { pacotes: contar("pacote"), criaturas: contar("criatura"), execucoes: contar("execucao") }
+		};
+		return cacheHabilidades;
 	})();
 	return carregandoHabilidades;
 }
 
-async function buscarHabilidades({ termo = "", tipo = "", limite = 80 }) {
-	const lista = await indiceHabilidades();
+/* Busca da Forja, feita no mestre: filtra, agrupa, ordena e devolve só a página pedida. */
+async function buscarHabilidades({
+	termo = "", tipo = "", pacote = "", criatura = "", execucao = "", ndMin = null, ndMax = null,
+	noTexto = false, agrupar = true, ocultarNomes = [], ordem = "nome", pagina = 1, porPagina = 25, comOpcoes = false
+}) {
+	const { lista, opcoes } = await indiceHabilidades();
 	const partes = normalizar(termo).split(/\s+/).filter(Boolean);
-	const achados = lista.filter((h) => (!tipo || h.tipo === tipo) && partes.every((p) => h.busca.includes(p)));
-	return { total: achados.length, itens: achados.slice(0, limite).map(({ busca, ...h }) => h) };
+	const ocultas = new Set(ocultarNomes.map(normalizar));
+	const min = ndMin === null || ndMin === "" ? null : Number(ndMin);
+	const max = ndMax === null || ndMax === "" ? null : Number(ndMax);
+	let achados = lista.filter((h) => {
+		if (tipo && h.tipo !== tipo) return false;
+		if (pacote && h.pacote !== pacote) return false;
+		if (criatura && h.criatura !== criatura) return false;
+		if (execucao && h.execucao !== execucao) return false;
+		if ((min !== null || max !== null) && h.ndNum === null) return false;
+		if (min !== null && h.ndNum < min) return false;
+		if (max !== null && h.ndNum > max) return false;
+		if (ocultas.size && ocultas.has(normalizar(h.nome))) return false;
+		return partes.every((p) => h.busca.includes(p) || (noTexto && h.buscaTexto.includes(p)));
+	});
+	if (agrupar) {
+		const grupos = new Map();
+		for (const h of achados) {
+			const g = grupos.get(h.chave);
+			if (g) {
+				g.repeticoes++;
+				if (g.outras.length < 4) g.outras.push(h.fonte);
+				if (h.ndNum !== null && (g.ndNum === null || h.ndNum < g.ndNum)) Object.assign(g, { ndNum: h.ndNum, nd: h.nd });
+			} else {
+				grupos.set(h.chave, { ...h, repeticoes: 1, outras: [] });
+			}
+		}
+		achados = [...grupos.values()];
+	}
+	if (ordem === "nd") achados.sort((a, b) => (b.ndNum ?? -1) - (a.ndNum ?? -1) || a.nome.localeCompare(b.nome, "pt-BR"));
+	else if (ordem === "ndAsc") achados.sort((a, b) => (a.ndNum ?? 99) - (b.ndNum ?? 99) || a.nome.localeCompare(b.nome, "pt-BR"));
+	else if (ordem === "fonte") achados.sort((a, b) => a.fonte.localeCompare(b.fonte, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"));
+	// "nome" já vem em ordem do índice.
+	const tamanho = Math.min(Math.max(Number(porPagina) || 25, 5), 100);
+	const paginas = Math.max(1, Math.ceil(achados.length / tamanho));
+	const atual = Math.min(Math.max(Number(pagina) || 1, 1), paginas);
+	const itens = achados.slice((atual - 1) * tamanho, atual * tamanho).map(({ busca, buscaTexto, chave, ...h }) => h);
+	return { total: achados.length, pagina: atual, paginas, porPagina: tamanho, itens, opcoes: comOpcoes ? opcoes : undefined };
 }
 
 async function detalheHabilidade({ uuid }) {

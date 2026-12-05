@@ -6,6 +6,16 @@ const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applicat
 
 const TIPOS = { poder: "Poder", arma: "Ataque", magia: "Magia" };
 const ICONES = { poder: "fa-solid fa-star", arma: "fa-solid fa-khanda", magia: "fa-solid fa-wand-magic-sparkles" };
+const ORDENS = [
+	{ valor: "nome", nome: "Nome" },
+	{ valor: "nd", nome: "ND maior primeiro" },
+	{ valor: "ndAsc", nome: "ND menor primeiro" },
+	{ valor: "fonte", nome: "Criatura / fonte" }
+];
+const FILTROS_PADRAO = {
+	termo: "", tipo: "", pacote: "", criatura: "", execucao: "", ndMin: "", ndMax: "",
+	noTexto: false, agrupar: true, ocultarTenho: false, ordem: "nome", pagina: 1, porPagina: 25
+};
 
 /* Forja Divina: o dono do avatar troca habilidades da ficha por habilidades de qualquer ameaça dos compêndios. */
 export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -42,7 +52,9 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			verItem: ForjaDivinaApp.#verItem,
 			removerItem: ForjaDivinaApp.#removerItem,
 			abrirFicha: ForjaDivinaApp.#abrirFicha,
-			mais: ForjaDivinaApp.#mais
+			pagina: ForjaDivinaApp.#pagina,
+			alternarFiltros: ForjaDivinaApp.#alternarFiltros,
+			limparFiltros: ForjaDivinaApp.#limparFiltros
 		}
 	};
 
@@ -53,11 +65,14 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 	constructor({ actor, ...opcoes }) {
 		super({ ...opcoes, id: `retorno-deuses-forja-${actor.id}` });
 		this.actor = actor;
-		this.termo = "";
-		this.tipoFiltro = "";
-		this.limite = 60;
+		this.filtros = { ...FILTROS_PADRAO };
+		this.filtrosAbertos = false;
+		this.opcoes = null;
 		this.resultados = null;
 		this.total = 0;
+		this.paginas = 1;
+		this.pedido = 0;
+		this.voltarAoTopo = false;
 		this.buscando = false;
 		this.erro = null;
 		this.aberto = null;
@@ -73,20 +88,55 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		ForjaDivinaApp.instancias.delete(this.actor.id);
 	}
 
-	async #buscar() {
+	/* Pede ao mestre só a página atual; respostas atrasadas de buscas anteriores são descartadas. */
+	async #buscar({ manterPagina = false } = {}) {
+		if (!manterPagina) this.filtros.pagina = 1;
+		const pedido = ++this.pedido;
 		this.buscando = true;
 		this.render();
+		const f = this.filtros;
 		try {
-			const r = await chamar("buscarHabilidades", { termo: this.termo, tipo: this.tipoFiltro, limite: this.limite });
+			const r = await chamar("buscarHabilidades", {
+				termo: f.termo, tipo: f.tipo, pacote: f.pacote, criatura: f.criatura, execucao: f.execucao,
+				ndMin: f.ndMin, ndMax: f.ndMax, noTexto: f.noTexto, agrupar: f.agrupar, ordem: f.ordem,
+				ocultarNomes: f.ocultarTenho ? this.actor.items.map((i) => i.name) : [],
+				pagina: f.pagina, porPagina: f.porPagina, comOpcoes: !this.opcoes
+			});
+			if (pedido !== this.pedido) return;
+			if (r.opcoes) this.opcoes = r.opcoes;
 			this.resultados = r.itens;
 			this.total = r.total;
+			this.paginas = r.paginas;
+			this.filtros.pagina = r.pagina;
 			this.erro = null;
 		} catch (e) {
+			if (pedido !== this.pedido) return;
 			this.erro = e.message;
 			this.resultados = [];
 		}
 		this.buscando = false;
+		this.voltarAoTopo = true;
 		this.render();
+	}
+
+	#ativos() {
+		const f = this.filtros;
+		return ["pacote", "criatura", "execucao", "ndMin", "ndMax"].filter((k) => f[k] !== "" && f[k] !== null).length + (f.noTexto ? 1 : 0) + (f.ocultarTenho ? 1 : 0) + (f.agrupar ? 0 : 1);
+	}
+
+	/* Botões de página: a primeira, a última e duas em volta da atual, com reticências no meio. */
+	#botoesDePagina() {
+		const { pagina } = this.filtros;
+		const total = this.paginas;
+		const numeros = new Set([1, total, pagina - 2, pagina - 1, pagina, pagina + 1, pagina + 2].filter((n) => n >= 1 && n <= total));
+		const botoes = [];
+		let anterior = 0;
+		for (const n of [...numeros].sort((a, b) => a - b)) {
+			if (n - anterior > 1) botoes.push({ reticencias: true });
+			botoes.push({ n, atual: n === pagina });
+			anterior = n;
+		}
+		return botoes;
 	}
 
 	async _prepareContext() {
@@ -98,24 +148,39 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 				const origem = i.getFlag(MODULO, "origem");
 				return { id: i.id, nome: i.name, img: i.img, tipo: TIPOS[i.type], icone: ICONES[i.type], resumo: textoPuro(i.system?.description?.value, 140), origem: origem?.fonte ?? null };
 			});
+		const nomesNaFicha = new Set(this.actor.items.map((i) => i.name));
 		const resultados = (this.resultados ?? []).map((h) => ({
 			...h,
+			outrasTexto: h.repeticoes > 1 ? `Também em: ${h.outras.join(", ")}${h.repeticoes - 1 > h.outras.length ? ` e mais ${h.repeticoes - 1 - h.outras.length}` : ""}` : "",
 			tipoRotulo: TIPOS[h.tipo] ?? h.tipo,
 			icone: ICONES[h.tipo] ?? "fa-solid fa-star",
 			aberto: h.uuid === this.aberto,
 			detalhe: h.uuid === this.aberto ? this.detalhes.get(h.uuid) : null,
-			jaTem: this.actor.items.some((i) => i.getFlag(MODULO, "origem")?.uuid === h.uuid)
+			jaTem: nomesNaFicha.has(h.nome)
 		}));
+		const f = this.filtros;
+		const marcar = (lista = [], valor) => lista.map((o) => ({ ...o, selecionado: o.valor === valor }));
+		const inicio = this.total ? (f.pagina - 1) * f.porPagina + 1 : 0;
 		return {
 			actor: { nome: this.actor.name, img: this.actor.img, nd: this.actor.system?.attributes?.nd ?? "—" },
 			deus,
 			essencia,
-			termo: this.termo,
-			tipos: [{ id: "", nome: "Tudo" }, ...Object.entries(TIPOS).map(([id, nome]) => ({ id, nome }))].map((t) => ({ ...t, ativo: t.id === this.tipoFiltro })),
+			f,
+			tipos: [{ id: "", nome: "Tudo" }, ...Object.entries(TIPOS).map(([id, nome]) => ({ id, nome }))].map((t) => ({ ...t, ativo: t.id === f.tipo })),
+			pacotes: marcar(this.opcoes?.pacotes, f.pacote),
+			criaturas: marcar(this.opcoes?.criaturas, f.criatura),
+			execucoes: marcar(this.opcoes?.execucoes, f.execucao),
+			ordens: ORDENS.map((o) => ({ ...o, selecionado: o.valor === f.ordem })),
+			tamanhos: [15, 25, 50, 100].map((n) => ({ n, selecionado: n === f.porPagina })),
+			filtrosAbertos: this.filtrosAbertos,
+			ativos: this.#ativos(),
 			resultados,
 			total: this.total,
-			mostrando: resultados.length,
-			temMais: this.total > resultados.length,
+			faixa: this.total ? `${inicio}–${inicio + resultados.length - 1}` : "0",
+			paginas: this.paginas,
+			botoesPagina: this.paginas > 1 ? this.#botoesDePagina() : [],
+			temAnterior: f.pagina > 1,
+			temProxima: f.pagina < this.paginas,
 			buscando: this.buscando,
 			primeiraBusca: this.resultados === null,
 			erro: this.erro
@@ -129,8 +194,7 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		campo?.addEventListener(
 			"input",
 			foundry.utils.debounce((ev) => {
-				this.termo = ev.target.value;
-				this.limite = 60;
+				this.filtros.termo = ev.target.value;
 				this.#buscar().then(() => {
 					const c = this.element.querySelector("[name='termo']");
 					c?.focus();
@@ -138,6 +202,23 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 				});
 			}, 350)
 		);
+		/* Demais filtros: cada campo com data-filtro grava o valor e refaz a busca a partir da página 1. */
+		for (const el of this.element.querySelectorAll("[data-filtro]")) {
+			el.addEventListener("change", (ev) => {
+				const chave = ev.currentTarget.dataset.filtro;
+				const alvo = ev.currentTarget;
+				let valor = alvo.type === "checkbox" ? alvo.checked : alvo.value;
+				if (chave === "porPagina") valor = Number(valor);
+				if (chave === "ndMin" || chave === "ndMax") valor = valor === "" ? "" : Math.max(0, Math.min(25, Number(valor)));
+				this.filtros[chave] = valor;
+				this.#buscar();
+			});
+		}
+		if (this.voltarAoTopo) {
+			this.voltarAoTopo = false;
+			const lista = this.element.querySelector(".rd-forja-resultados");
+			if (lista) lista.scrollTop = 0;
+		}
 		/* Arrastar uma habilidade de qualquer compêndio ou ficha para a coluna da essência também funciona. */
 		const essencia = this.element.querySelector(".rd-forja-essencia");
 		essencia?.addEventListener("dragover", (ev) => ev.preventDefault());
@@ -162,13 +243,27 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 	}
 
 	static #tipo(event, alvo) {
-		this.tipoFiltro = alvo.dataset.tipo ?? "";
-		this.limite = 60;
+		this.filtros.tipo = alvo.dataset.tipo ?? "";
 		this.#buscar();
 	}
 
-	static #mais() {
-		this.limite += 60;
+	static #pagina(event, alvo) {
+		const destino = alvo.dataset.pagina;
+		const atual = this.filtros.pagina;
+		const n = destino === "anterior" ? atual - 1 : destino === "proxima" ? atual + 1 : Number(destino);
+		if (!n || n < 1 || n > this.paginas || n === atual) return;
+		this.filtros.pagina = n;
+		this.aberto = null;
+		this.#buscar({ manterPagina: true });
+	}
+
+	static #alternarFiltros() {
+		this.filtrosAbertos = !this.filtrosAbertos;
+		this.render();
+	}
+
+	static #limparFiltros() {
+		this.filtros = { ...FILTROS_PADRAO, termo: this.filtros.termo, tipo: this.filtros.tipo, porPagina: this.filtros.porPagina };
 		this.#buscar();
 	}
 

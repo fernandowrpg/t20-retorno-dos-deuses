@@ -663,6 +663,139 @@
 	width: auto;
 }
 
+/* Linhas fora da tela não são desenhadas: a lista fica leve mesmo com 100 por página. */
+.rd-forja-resultados > li {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 58px;
+}
+
+.rd-forja-mais-filtros {
+	flex: 0 0 auto;
+	width: auto;
+	padding: 0 0.5rem;
+	white-space: nowrap;
+}
+
+.rd-contador {
+	display: inline-block;
+	min-width: 1.2em;
+	padding: 0 0.25rem;
+	border-radius: 999px;
+	background: var(--rd-deus);
+	color: #fff;
+	font-size: 0.7rem;
+	line-height: 1.3;
+	text-align: center;
+}
+
+.rd-forja-avancado {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 0.4rem 0.6rem;
+	align-items: end;
+	margin-bottom: 0.5rem;
+	padding: 0.5rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.2);
+	font-size: 0.8rem;
+	color: var(--rd-texto-suave);
+}
+
+.rd-forja-avancado > label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.rd-forja-avancado select,
+.rd-forja-avancado input[type="number"] {
+	width: 100%;
+	height: 1.8rem;
+}
+
+.rd-faixa {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.rd-faixa input[type="number"] {
+	width: 4rem;
+}
+
+.rd-forja-marcas {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 1rem;
+}
+
+.rd-forja-marcas label {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.rd-forja-limpar {
+	grid-column: 1 / -1;
+	justify-self: start;
+	width: auto;
+}
+
+.rd-repetida {
+	padding: 0 0.3rem;
+	border: 1px solid var(--rd-linha);
+	border-radius: 999px;
+	font-size: 0.7rem;
+	color: var(--rd-ouro-claro);
+}
+
+.rd-paginas {
+	display: flex;
+	align-items: center;
+	gap: 0.15rem;
+}
+
+.rd-paginas a,
+.rd-paginas span {
+	min-width: 1.7rem;
+	padding: 0.1rem 0.35rem;
+	border-radius: 4px;
+	text-align: center;
+}
+
+.rd-paginas a {
+	border: 1px solid var(--rd-linha);
+}
+
+.rd-paginas a:hover {
+	border-color: var(--rd-deus);
+	color: var(--rd-ouro-claro);
+}
+
+.rd-paginas a.atual {
+	border-color: var(--rd-deus);
+	background: color-mix(in srgb, var(--rd-deus) 35%, transparent);
+	color: var(--rd-texto);
+}
+
+.rd-paginas a.desativado {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+.rd-por-pagina {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.rd-por-pagina select {
+	width: auto;
+	height: 1.6rem;
+}
+
 /* ------------------------------------------------------------------ */
 /* Chat                                                                 */
 /* ------------------------------------------------------------------ */

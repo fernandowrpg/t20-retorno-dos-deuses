@@ -27,9 +27,35 @@
 
 	<section class="rd-forja-busca">
 		<div class="rd-forja-filtros">
-			<input type="search" name="termo" value="{{termo}}" placeholder="Buscar habilidade ou criatura (ex.: sopro, kraken)…" autocomplete="off">
+			<input type="search" name="termo" value="{{f.termo}}" placeholder="Buscar habilidade ou criatura (ex.: sopro, kraken)…" autocomplete="off">
 			<nav>{{#each tipos}}<a class="{{#if ativo}}ativo{{/if}}" data-action="tipo" data-tipo="{{id}}">{{nome}}</a>{{/each}}</nav>
+			<button type="button" class="rd-forja-mais-filtros {{#if filtrosAbertos}}ativo{{/if}}" data-action="alternarFiltros" data-tooltip="Mais filtros"><i class="fa-solid fa-sliders"></i>{{#if ativos}} <span class="rd-contador">{{ativos}}</span>{{/if}}</button>
 		</div>
+		{{#if filtrosAbertos}}
+		<div class="rd-forja-avancado">
+			<label>Compêndio
+				<select data-filtro="pacote"><option value="">Todos</option>{{#each pacotes}}<option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}} ({{n}})</option>{{/each}}</select>
+			</label>
+			<label>Tipo de criatura
+				<select data-filtro="criatura"><option value="">Todos</option>{{#each criaturas}}<option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}} ({{n}})</option>{{/each}}</select>
+			</label>
+			<label>Execução
+				<select data-filtro="execucao"><option value="">Qualquer</option>{{#each execucoes}}<option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}} ({{n}})</option>{{/each}}</select>
+			</label>
+			<label>ND da criatura
+				<span class="rd-faixa"><input type="number" data-filtro="ndMin" value="{{f.ndMin}}" min="0" max="25" placeholder="de"> – <input type="number" data-filtro="ndMax" value="{{f.ndMax}}" min="0" max="25" placeholder="até"></span>
+			</label>
+			<label>Ordenar por
+				<select data-filtro="ordem">{{#each ordens}}<option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+			</label>
+			<div class="rd-forja-marcas">
+				<label><input type="checkbox" data-filtro="noTexto" {{#if f.noTexto}}checked{{/if}}> Buscar também na descrição</label>
+				<label><input type="checkbox" data-filtro="agrupar" {{#if f.agrupar}}checked{{/if}}> Juntar habilidades repetidas</label>
+				<label><input type="checkbox" data-filtro="ocultarTenho" {{#if f.ocultarTenho}}checked{{/if}}> Esconder as que a ficha já tem</label>
+			</div>
+			{{#if ativos}}<button type="button" class="rd-forja-limpar" data-action="limparFiltros"><i class="fa-solid fa-filter-circle-xmark"></i> Limpar filtros</button>{{/if}}
+		</div>
+		{{/if}}
 		{{#if erro}}<p class="rd-erro"><i class="fa-solid fa-triangle-exclamation"></i> {{erro}}</p>{{/if}}
 		{{#if buscando}}<p class="rd-carregando"><i class="fa-solid fa-spinner fa-spin"></i> {{#if primeiraBusca}}Lendo as habilidades de todas as ameaças dos compêndios (só demora na primeira vez)…{{else}}Buscando…{{/if}}</p>{{/if}}
 		<ul class="rd-forja-resultados">
@@ -39,7 +65,7 @@
 					<img src="{{img}}" alt="" loading="lazy">
 					<div>
 						<strong>{{nome}}</strong>
-						<small><i class="{{icone}}"></i> {{tipoRotulo}} · {{fonte}}{{#if nd}} (ND {{nd}}){{/if}}</small>
+						<small><i class="{{icone}}"></i> {{tipoRotulo}}{{#if execucao}} · {{execucao}}{{/if}} · {{fonte}}{{#if nd}} (ND {{nd}}){{/if}}{{#if outrasTexto}} <span class="rd-repetida" data-tooltip="{{outrasTexto}}">+{{repeticoes}}</span>{{/if}}</small>
 						{{#unless aberto}}<p>{{resumo}}</p>{{/unless}}
 					</div>
 					<button type="button" data-action="adicionar" data-tooltip="{{#if jaTem}}Já está na ficha; adicionar outra cópia{{else}}Adicionar à ficha{{/if}}"><i class="fa-solid {{#if jaTem}}fa-check{{else}}fa-plus{{/if}}"></i></button>
@@ -51,8 +77,15 @@
 			{{/each}}
 		</ul>
 		<footer class="rd-forja-rodape">
-			<span>{{mostrando}} de {{total}}</span>
-			{{#if temMais}}<button type="button" data-action="mais">Mostrar mais</button>{{/if}}
+			<span>{{faixa}} de {{total}}</span>
+			{{#if botoesPagina.length}}
+			<nav class="rd-paginas">
+				<a class="{{#unless temAnterior}}desativado{{/unless}}" data-action="pagina" data-pagina="anterior" data-tooltip="Página anterior"><i class="fa-solid fa-chevron-left"></i></a>
+				{{#each botoesPagina}}{{#if reticencias}}<span>…</span>{{else}}<a class="{{#if atual}}atual{{/if}}" data-action="pagina" data-pagina="{{n}}">{{n}}</a>{{/if}}{{/each}}
+				<a class="{{#unless temProxima}}desativado{{/unless}}" data-action="pagina" data-pagina="proxima" data-tooltip="Próxima página"><i class="fa-solid fa-chevron-right"></i></a>
+			</nav>
+			{{/if}}
+			<label class="rd-por-pagina">Por página <select data-filtro="porPagina">{{#each tamanhos}}<option value="{{n}}" {{#if selecionado}}selected{{/if}}>{{n}}</option>{{/each}}</select></label>
 		</footer>
 	</section>
 </div>

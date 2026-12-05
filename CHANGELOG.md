@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- Forja Divina com mais filtros (botão de filtros ao lado dos tipos):
+  - compêndio;
+  - tipo de criatura;
+  - execução (padrão, movimento, livre, reação, passiva…);
+  - faixa de ND da criatura de origem;
+  - ordenação por nome, ND ou criatura.
+- Opções da busca: procurar também na descrição, juntar habilidades repetidas (o mesmo Sopro de vários dragões vira uma linha, com "+N" e as outras criaturas no tooltip) e esconder as que a ficha já tem.
+- Paginação: o mestre filtra e envia só a página atual (15, 25, 50 ou 100 por página), com navegação por números. A lista não desenha as linhas fora da tela.
+- Buscas que chegam atrasadas são descartadas, então digitar rápido não troca os resultados.
+
 ## 0.2.0
 
 - Janela O Retorno dos Deuses, para o mestre: sem jogador selecionado, mostra o resumo do Panteão. Cada avatar aparece com o deus (na cor dele), o jogador (e se está conectado), ND, PV, PM, Defesa e quantas habilidades vieram da Forja, com atalhos para a ficha, a Forja e o jogador. Embaixo ficam os jogadores ainda sem avatar, que abrem a escolha com um clique.

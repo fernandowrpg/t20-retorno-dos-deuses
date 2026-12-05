@@ -1,6 +1,6 @@
 {
 	"name": "t20-retorno-dos-deuses",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"private": true,
 	"description": "O Retorno dos Deuses: cada jogador escolhe uma ameaça ND 20+ como avatar do seu deus e a customiza com habilidades de outras ameaças (Foundry VTT, Tormenta20).",
 	"type": "module",
