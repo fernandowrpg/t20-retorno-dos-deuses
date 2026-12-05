@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Corrige o cursor que voltava para o início ao digitar na busca da Forja e da escolha de avatar. O campo mantém o cursor e a seleção a cada atualização da janela, e o que é digitado enquanto a busca roda não se perde.
+
 ## 0.3.0
 
 - Forja Divina com mais filtros (botão de filtros ao lado dos tipos):

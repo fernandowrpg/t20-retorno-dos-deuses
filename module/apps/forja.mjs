@@ -2,6 +2,8 @@ import { MODULO, opcao } from "../config.mjs";
 import { avisarMestre, chamar, deusDoAvatar } from "../avatar.mjs";
 import { textoPuro } from "../logica.mjs";
 
+import { guardarCursor, restaurarCursor } from "./cursor.mjs";
+
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
 const TIPOS = { poder: "Poder", arma: "Ataque", magia: "Magia" };
@@ -73,6 +75,8 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		this.paginas = 1;
 		this.pedido = 0;
 		this.voltarAoTopo = false;
+		this.cursor = null;
+		this.buscarDepois = foundry.utils.debounce(() => this.#buscar(), 350);
 		this.buscando = false;
 		this.erro = null;
 		this.aberto = null;
@@ -187,21 +191,22 @@ export class ForjaDivinaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		};
 	}
 
+	async _preRender(context, options) {
+		await super._preRender(context, options);
+		this.cursor = guardarCursor(this.element);
+	}
+
 	async _onRender(context, options) {
 		await super._onRender(context, options);
+		restaurarCursor(this.element, this.cursor);
+		this.cursor = null;
 		if (context.deus) this.element.style.setProperty("--rd-deus", context.deus.cor);
 		const campo = this.element.querySelector("[name='termo']");
-		campo?.addEventListener(
-			"input",
-			foundry.utils.debounce((ev) => {
-				this.filtros.termo = ev.target.value;
-				this.#buscar().then(() => {
-					const c = this.element.querySelector("[name='termo']");
-					c?.focus();
-					c?.setSelectionRange(c.value.length, c.value.length);
-				});
-			}, 350)
-		);
+		// O texto vai para o estado a cada tecla (um render no meio da digitação não perde nada); a busca espera uma pausa.
+		campo?.addEventListener("input", (ev) => {
+			this.filtros.termo = ev.target.value;
+			this.buscarDepois();
+		});
 		/* Demais filtros: cada campo com data-filtro grava o valor e refaz a busca a partir da página 1. */
 		for (const el of this.element.querySelectorAll("[data-filtro]")) {
 			el.addEventListener("change", (ev) => {

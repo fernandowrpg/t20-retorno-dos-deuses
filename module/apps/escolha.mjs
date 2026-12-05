@@ -4,6 +4,8 @@ import { avatarDoUsuario, avataresDoMundo, chamar, dadosAvatar, deusDoAvatar } f
 import { normalizar, recurso } from "../logica.mjs";
 import { ForjaDivinaApp } from "./forja.mjs";
 
+import { guardarCursor, restaurarCursor } from "./cursor.mjs";
+
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
 /* Escolha do avatar: o jogador escolhe uma ameaça dos compêndios (ND mínimo nas configurações) e o deus que ela encarna.
@@ -59,6 +61,8 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 		this.nomeDeus = "";
 		this.cor = null;
 		this.enviando = false;
+		this.cursor = null;
+		this.filtrarDepois = foundry.utils.debounce(() => this.render(), 250);
 	}
 
 	get usuario() {
@@ -148,21 +152,21 @@ export class EscolhaAvatarApp extends HandlebarsApplicationMixin(ApplicationV2) 
 		};
 	}
 
+	async _preRender(context, options) {
+		await super._preRender(context, options);
+		this.cursor = guardarCursor(this.element);
+	}
+
 	async _onRender(context, options) {
 		await super._onRender(context, options);
+		restaurarCursor(this.element, this.cursor);
+		this.cursor = null;
 		this.element.style.setProperty("--rd-deus", context.cor);
 		const busca = this.element.querySelector("[name='termo']");
-		busca?.addEventListener(
-			"input",
-			foundry.utils.debounce((ev) => {
-				this.termo = ev.target.value;
-				this.render().then(() => {
-					const campo = this.element.querySelector("[name='termo']");
-					campo?.focus();
-					campo?.setSelectionRange(campo.value.length, campo.value.length);
-				});
-			}, 250)
-		);
+		busca?.addEventListener("input", (ev) => {
+			this.termo = ev.target.value;
+			this.filtrarDepois();
+		});
 		this.element.querySelector("[name='usuarioAlvo']")?.addEventListener("change", (ev) => {
 			this.usuarioAlvo = ev.target.value;
 			this.render();
