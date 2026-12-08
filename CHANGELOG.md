@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Depois que o avatar é definido, o atalho do diretório de atores do jogador troca de "Escolha" para "Forja Divina" na hora, e as fichas abertas se atualizam, sem precisar recarregar a página.
+
 ## 0.3.1
 
 - Corrige o cursor que voltava para o início ao digitar na busca da Forja e da escolha de avatar. O campo mantém o cursor e a seleção a cada atualização da janela, e o que é digitado enquanto a busca roda não se perde.

@@ -80,14 +80,28 @@ Hooks.once("ready", () => {
 /* O mestre pediu, pelo painel do Panteão, para este jogador escolher. */
 Hooks.on(`${MODULO}.abrirEscolha`, () => EscolhaAvatarApp.abrir());
 
-Hooks.on("createActor", (actor) => ehAvatar(actor) && atualizarPanteao());
+/* Quando um avatar surge, muda de dono ou é liberado, o atalho do diretório e as fichas abertas trocam Escolha por Forja. */
+const atualizarAtalhos = foundry.utils.debounce(() => {
+	ui.actors?.render();
+	for (const actor of game.actors) if (actor.sheet?.rendered) actor.sheet.render();
+}, 150);
+
+Hooks.on("createActor", (actor) => {
+	if (!ehAvatar(actor)) return;
+	atualizarPanteao();
+	atualizarAtalhos();
+});
 Hooks.on("deleteActor", () => atualizarPanteao());
 Hooks.on("updateActor", (actor, mudancas) => {
-	if (ehAvatar(actor) || foundry.utils.hasProperty(mudancas, `flags.${MODULO}`) || foundry.utils.hasProperty(mudancas, `flags.-=${MODULO}`)) atualizarPanteao();
+	if (ehAvatar(actor) || foundry.utils.hasProperty(mudancas, `flags.${MODULO}`) || foundry.utils.hasProperty(mudancas, `flags.-=${MODULO}`)) {
+		atualizarPanteao();
+		if (foundry.utils.hasProperty(mudancas, `flags.${MODULO}`) || foundry.utils.hasProperty(mudancas, `flags.-=${MODULO}`) || "ownership" in mudancas) atualizarAtalhos();
+	}
 	atualizarPainelAmeacas();
 });
 Hooks.on("updateUser", (usuario, mudancas) => {
 	if ("character" in mudancas || "active" in mudancas) atualizarPanteao();
+	if ("character" in mudancas && usuario.isSelf) atualizarAtalhos();
 });
 Hooks.on("userConnected", () => atualizarPanteao());
 Hooks.on("createUser", () => atualizarPanteao());
@@ -146,7 +160,8 @@ Hooks.on("getHeaderControlsActorSheetV2", (sheet, controles) => {
 /* Atalho no diretório de atores: jogadores escolhem ou abrem a Forja; o mestre abre a escolha. */
 Hooks.on("renderActorDirectory", (app, html) => {
 	const raiz = html instanceof HTMLElement ? html : html?.[0];
-	if (!raiz || raiz.querySelector(".retorno-deuses-diretorio")) return;
+	if (!raiz) return;
+	raiz.querySelector(".retorno-deuses-diretorio")?.remove();
 	const destino = raiz.querySelector(".header-actions") ?? raiz.querySelector(".directory-header");
 	if (!destino) return;
 	const botao = document.createElement("button");
