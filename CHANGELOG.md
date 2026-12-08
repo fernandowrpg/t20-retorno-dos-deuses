@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- A Forja Divina funciona sem mestre conectado: o jogador busca, vê e absorve habilidades usando os compêndios que tem permissão de ver (Observador). A escolha do avatar continua precisando do mestre online.
+
 ## 0.3.2
 
 - Depois que o avatar é definido, o atalho do diretório de atores do jogador troca de "Escolha" para "Forja Divina" na hora, e as fichas abertas se atualizam, sem precisar recarregar a página.

@@ -10,7 +10,7 @@
 		"ConfirmarLiberar": "Desligar <strong>{nome}</strong> do jogador? A ficha continua no mundo, mas deixa de ser um avatar e o jogador poderá escolher outra forma.",
 		"ConfirmarRemocao": "Remover <strong>{nome}</strong> da ficha?",
 		"Aviso": {
-			"SemMestre": "Nenhum mestre conectado: a escolha e a Forja precisam do mestre online para ler os compêndios.",
+			"SemMestre": "Nenhum mestre conectado: a escolha do avatar precisa do mestre online.",
 			"MestreNaoRespondeu": "O mestre não respondeu a tempo. Tente de novo.",
 			"JaTemAvatar": "{nome} já tem um avatar. O mestre precisa liberar uma nova escolha no painel do Panteão.",
 			"NomeDoDeus": "Dê um nome ao deus.",

@@ -81,6 +81,8 @@ export function registrarSocket() {
 /* Executa uma ação no mestre: direto se o usuário é mestre, pelo socket se é jogador. */
 export async function chamar(acao, dados = {}) {
 	if (game.user.isGM) return ACOES[acao](dados, game.user);
+	/* Sem mestre online, a Forja roda no próprio jogador, com os compêndios que ele pode ver. */
+	if (!game.users.activeGM && LOCAIS.has(acao)) return ACOES[acao](dados, game.user);
 	if (!game.users.activeGM) throw new Error(game.i18n.localize("RETORNO.Aviso.SemMestre"));
 	const id = foundry.utils.randomID();
 	return new Promise((resolver, rejeitar) => {
@@ -119,7 +121,7 @@ export function limparCaches() {
 }
 
 function pacotesDeAtores() {
-	return game.packs.filter((p) => p.documentName === "Actor" && (!p.metadata.system || p.metadata.system === game.system.id));
+	return game.packs.filter((p) => p.documentName === "Actor" && (game.user.isGM || p.visible) && (!p.metadata.system || p.metadata.system === game.system.id));
 }
 
 function ehFichaDeAvatar(pacote, entrada) {
@@ -288,7 +290,7 @@ async function indiceHabilidades() {
 				}
 			}
 		}
-		const pacotesDeHabilidades = game.packs.filter((p) => p.documentName === "Item" && /habilidade/i.test(`${p.metadata.name} ${p.title}`));
+		const pacotesDeHabilidades = game.packs.filter((p) => p.documentName === "Item" && (game.user.isGM || p.visible) && /habilidade/i.test(`${p.metadata.name} ${p.title}`));
 		for (const pacote of pacotesDeHabilidades) {
 			const docs = await pacote.getDocuments();
 			for (const item of docs) {
@@ -385,6 +387,9 @@ export async function avisarMestre(html, actor, usuario = game.user) {
 		content: `<div class="rd-chat-forja" style="--rd-deus: ${cor}"><i class="fa-solid fa-fire-flame-curved"></i> <span>${html}</span> <small>${foundry.utils.escapeHTML(usuario.name)}</small></div>`
 	});
 }
+
+/* Ações que o jogador consegue fazer sozinho quando não há mestre conectado. */
+const LOCAIS = new Set(["buscarHabilidades", "detalheHabilidade", "adicionarHabilidade", "detalheAmeaca"]);
 
 const ACOES = {
 	limparCaches: async () => limparCaches(),
